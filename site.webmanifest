@@ -1,0 +1,1 @@
+{ "name": "Rishiraj Enterprises", "short_name": "Rishiraj", "start_url": "./", "display": "standalone", "background_color": "#012d57", "theme_color": "#012d57", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
