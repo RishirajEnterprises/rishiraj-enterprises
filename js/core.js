@@ -20,6 +20,12 @@ window.RE = window.RE || {};
   /* words slide up from behind a line */
   RE.split = el => { if (el.dataset.done) return; el.dataset.done = 1; const t = el.textContent.trim(); el.setAttribute('aria-label', t); el.innerHTML = t.split(/\s+/).map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}"><i>${esc(w)}</i></span>`).join(' '); el.classList.add('split'); };
 
+  /* services, handbook pages and calculators also live at an address of their own (data/pages.js), so they can be found
+     and shared. on this page the same links open in place */
+  RE.path = id => RE.paths?.[id] || '#' + id;
+  RE.own = id => /(^|\.)rishiraj\.co\.in$/.test(location.hostname) && RE.paths?.[id] ? 'https://rishiraj.co.in/' + RE.paths[id] : null;
+  RE.link = (id, cls, rest = '', inner = '') => RE.paths?.[id] ? `<a class="${cls}" href="${RE.paths[id]}" draggable="false" data-open="${id}" ${rest}>${inner}</a>` : `<button class="${cls}" type="button" data-open="${id}" ${rest}>${inner}</button>`;
+
   let io;
   RE.reveal = (root = document, scroller = null) => {
     const els = $$('.rise, .wipe, [data-split]', root); $$('[data-split]', root).forEach(RE.split);
@@ -35,19 +41,42 @@ window.RE = window.RE || {};
   RE.copy = async (v, what = 'Copied') => { try { await navigator.clipboard.writeText(v); RE.toast(what); } catch { RE.toast(v); } };
 
   /* true while a page, menu or viewer covers the home page, so nothing behind it keeps drawing */
-  RE.covered = () => document.documentElement.classList.contains('locked');
+  RE.covered = () => document.documentElement.classList.contains('locked') && !RE.isClosing?.();
   RE.lock = () => { document.documentElement.classList.add('locked'); RE.lenis?.stop(); };
   RE.unlock = () => { if ($('#sheet').hidden && $('#lightbox').hidden && $('#cinema').hidden && !document.documentElement.classList.contains('menu-open')) { document.documentElement.classList.remove('locked'); RE.lenis?.start(); } };
+
+  /* viewers fade in and out instead of blinking */
+  RE.fade = (box, on, done, now) => {
+    box._fx?.cancel(); box._fx = null;
+    if (on) { box.hidden = false; box.style.pointerEvents = ''; if (!reduced && box.animate) box._fx = box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' }); return done?.(); }
+    const end = () => { box.hidden = true; box.style.pointerEvents = ''; done?.(); }; if (reduced || now || !box.animate) return end();
+    box.style.pointerEvents = 'none'; const fx = box._fx = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); fx.onfinish = () => { box._fx = null; end(); fx.cancel(); };
+  };
 
   /* keep keyboard focus inside an open layer */
   RE.trap = (box, e) => { if (e.key !== 'Tab') return; const f = $$('a[href], button:not([disabled]), input:not([type=hidden]), select, textarea, [tabindex="0"]', box).filter(x => x.offsetParent !== null); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
 
   RE.scrollTo = (target, o = {}) => { const el = typeof target === 'string' ? $(target) : target; if (el == null) return; const y = typeof el === 'number' ? el : el.getBoundingClientRect().top + scrollY + (o.offset || 0); if (RE.lenis && !reduced) RE.lenis.scrollTo(y, { duration: o.d || 1.5, force: true, lock: false }); else scrollTo(0, y); };
 
+  const place = (el, off = 0) => typeof el === 'number' ? el : el.getBoundingClientRect().top + scrollY + off;
+  /* move the page at once, for when something is covering it */
+  RE.jump = (target, off) => { const el = typeof target === 'string' ? $(target) : target; if (el == null) return; const y = Math.max(0, place(el, off)); if (RE.lenis) RE.lenis.scrollTo(y, { immediate: true, force: true }); scrollTo(0, y); };
+  /* go to a section. near ones glide. far ones would race past ten screens of pictures and 3D, so the
+     colour of the section you asked for rises over the page and the section settles into place under it */
+  let veil = null;
+  RE.travel = (target, off = 0) => {
+    const el = typeof target === 'string' ? $(target) : target; if (el == null) return; const y = Math.max(0, place(el, off)), far = Math.abs(y - scrollY), vh = innerHeight, near = Math.min(vh * .22, 170), up = y < scrollY;
+    if (reduced) return scrollTo(0, y); if (far < vh * 4.5) return RE.scrollTo(el, { offset: off, d: Math.min(1.7, .9 + far / 6000) });
+    const settle = () => { RE.jump(Math.max(0, y + (up ? near : -near))); RE.scrollTo(el, { offset: off, d: 1 }); };
+    if (RE._underMenu) return settle(); if (veil) return;
+    veil = document.createElement('div'); veil.id = 'veil'; const own = getComputedStyle(typeof el === 'number' ? $('#home') : el).backgroundColor; veil.style.background = own === 'rgba(0, 0, 0, 0)' ? 'var(--basalt)' : own; document.body.append(veil);
+    veil.animate([{ transform: `translateY(${up ? -100 : 100}%)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'both' }).onfinish = () => { settle(); veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, delay: 90, easing: 'ease-in-out', fill: 'both' }).onfinish = () => { veil.remove(); veil = null; }; };
+  };
+
   RE.sections = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['studio', 'Stone studio'], ['samples', 'Window samples'], ['massing', 'Explore 3D'], ['blueprint', 'Floor plans'], ['projects', 'Projects'], ['handbook', 'Handbook'], ['control', 'Site control'], ['estimator', 'Planner'], ['tools', 'Site calculators'], ['reviews', 'Reviews'], ['faq', 'FAQ'], ['contact', 'Contact']];
 
   RE.initCore = () => {
-    $$('[data-logo]').forEach(e => { e.innerHTML = RE.logoSVG(); });
+    $$('[data-logo]').forEach(e => { if (!e.firstElementChild) e.innerHTML = RE.logoSVG(); });
     $$('[data-year]').forEach(e => { e.textContent = new Date().getFullYear(); });
     
     if (window.Lenis && !reduced) {
@@ -63,11 +92,11 @@ window.RE = window.RE || {};
 
     /* links inside the page */
     document.addEventListener('click', e => {
-      const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); return RE.open(o.dataset.open, o); }
+      const o = e.target.closest('[data-open]'); if (o) { if (o.href && (e.metaKey || e.ctrlKey || e.shiftKey)) return; e.preventDefault(); return RE.open(o.dataset.open, o); }
       const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.getAttribute('href').slice(1); if (!id) return e.preventDefault();
       if (RE.route(id)) { e.preventDefault(); return RE.open(id, a); }
-      const el = document.getElementById(id); if (!el) return; e.preventDefault(); RE.menu(false); if (!$('#sheet').hidden) { RE.closeSheet(true); }
-      requestAnimationFrame(() => RE.scrollTo(id === 'home' ? 0 : el, { d: Math.min(2.2, 1 + Math.abs(el.getBoundingClientRect().top) / 9000) }));
+      const el = document.getElementById(id); if (!el) return; e.preventDefault(); const go = id === 'home' ? 0 : el, menu = document.documentElement.classList.contains('menu-open'); RE.menu(false); if (RE.leaveTo?.(go)) return;
+      RE._underMenu = menu; RE.travel(go); RE._underMenu = false;
     });
 
     initMenu(); initCursor(); initEggs(); initArrows();

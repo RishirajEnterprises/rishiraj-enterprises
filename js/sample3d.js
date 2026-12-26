@@ -106,6 +106,7 @@ void main(){
   vec3 r=reflect(-v,nr); if(dot(r,n)<0.) r=normalize(r-n*dot(r,n)*1.02); vec2 e=brdf(rough,nv); vec3 S=(rough>.7?sh(r)*.8:mirror(p,r,uFine?rough*.62:rough))*(f0*e.x+e.y);
   oC=vec4(alb*D*(1.-.04)+S,1.);
 }`;
+  const COPY = 'precision highp float; in vec2 u; out vec4 o; uniform sampler2D a; void main(){ o=texture(a,u); }';
   const QUAD = 'out vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }';
   const MIX = 'precision highp float; in vec2 u; out vec4 o; uniform sampler2D a,b; uniform float k; void main(){ o=mix(texture(a,u),texture(b,u),k); }';
   /* gentle film curve, a little glow kept out of it so stone colour stays honest */
@@ -113,13 +114,13 @@ void main(){
 void main(){ vec3 c=texture(a,u).rgb*ex; vec2 q=u-.5; c*=1.-dot(q,q)*.32; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(cur(c),c*(cur(vec3(l)).r/max(l,1e-4)),.35); c=clamp(c,0.,1.); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); o=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.55)-.5)/255.,1.); }`;
 
   /* ---- the light version -------------------------------------------------- */
-  const LV = `precision highp float; in vec4 aU; in vec4 aV; in vec4 aR; in vec3 aS; out vec3 vP; out vec3 vN; out vec2 vT; out vec2 vC; out vec4 vR; out vec3 vS; uniform vec2 uK;
-void main(){ vP=position; vN=normal; vT=(aU.xy+aU.z*uK+aV.xy)*vec2(1.,aU.w)/${SLAB}.; vC=aV.zw; vR=aR; vS=aS; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
-  const LHEAD = `precision highp float; precision highp sampler2D; in vec3 vP; in vec3 vN; in vec2 vT; in vec2 vC; in vec4 vR; in vec3 vS; out vec4 oC;
-uniform sampler2D tLight, tSlab, tAlt; uniform vec3 uCam, uRoomG, uOutG, uAvg, uBody, uFrame, uWallC, uSide; uniform vec3 uBox; uniform float uRough, uBump, uPrint, uDepth, uEx, uJ, uGr;
+  const LV = `precision highp float; in vec4 aU; in vec4 aV; in vec4 aR; in vec3 aS; centroid out vec3 vP; centroid out vec3 vN; centroid out vec2 vT; centroid out vec2 vC; centroid out vec4 vR; centroid out vec3 vS; uniform vec2 uK, uJit;
+void main(){ vP=position; vN=normal; vT=(aU.xy+aU.z*uK+aV.xy)*vec2(1.,aU.w)/${SLAB}.; vC=aV.zw; vR=aR; vS=aS; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); gl_Position.xy+=uJit*gl_Position.w; }`;
+  const LHEAD = `precision highp float; precision highp sampler2D; centroid in vec3 vP; centroid in vec3 vN; centroid in vec2 vT; centroid in vec2 vC; centroid in vec4 vR; centroid in vec3 vS; out vec4 oC;
+uniform sampler2D tLight, tSlab, tAlt, tGard; uniform vec3 uCam, uRoomG, uOutG, uAvg, uBody, uFrame, uWallC, uSide; uniform vec3 uBox; uniform float uRough, uBump, uPrint, uDepth, uEx, uJ, uGr;
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y); }
-vec3 env(vec3 d,float l){ vec2 u=vec2(.5+atan(d.x,d.z)/6.2831853,.5+asin(clamp(d.y,-1.,1.))/3.14159265); vec3 c=textureLod(tLight,u,l).rgb; return (exp2(c*10.4)-1.)*.05*(d.z>0.?uRoomG:uOutG); }
+vec3 env(vec3 d,float l){ vec2 u=vec2(.5+atan(d.x,d.z)/6.2831853,.5+asin(clamp(d.y,-1.,1.))/3.14159265); vec3 c=(exp2(textureLod(tLight,u,l).rgb*10.4)-1.)*.05; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.5); return c*(d.z>0.?uRoomG:uOutG); }
 vec3 cur(vec3 x){ x=max(x,0.); return (x*(2.35*x+.06))/(x*(2.15*x+.58)+.13); }
 vec4 fin(vec3 c){ c*=uEx; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(cur(c),c*(cur(vec3(l)).r/max(l,1e-4)),.35); c=clamp(c,0.,1.); c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(.4166667))-.055,step(vec3(.0031308),c)); return vec4(c+(h1(gl_FragCoord.xy)-.5)/255.,1.); }
 vec2 brdf(float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y; return vec2(-1.04,1.04)*a+q.zw; }
@@ -127,7 +128,8 @@ vec2 brdf(float r,float nv){ vec4 q=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,
 vec3 seen(vec3 p,vec3 r,float ro,float oc){ vec3 far=min(env(r,ro*7.),vec3(14.)); if(r.z>0.) return far*mix(oc,1.,.25);
   float tz=(-uDepth-p.z)/min(r.z,-1e-4), tx=(sign(r.x)*uBox.x-p.x)/(abs(r.x)<1e-4?1e-4:r.x), ty=(sign(r.y)*uBox.y-p.y)/(abs(r.y)<1e-4?1e-4:r.y); if(tx<.6||(uJ>.5&&r.x>0.)) tx=1e6; if(ty<.6||(uJ>.5&&r.y>0.)) ty=1e6; float t=min(tx,ty);
   if(t<tz){ vec3 q=p+r*t; vec3 c=textureLod(tSlab,vec2(q.z,tx<ty?q.y:q.x)/${SLAB}.,1.6).rgb; return mix(c,uBody,uPrint*.4)*uSide*(.55+.45*smoothstep(-uDepth,0.,q.z))*smoothstep(-14.,60.,t); }
-  vec3 q=p+r*max(tz,0.); float a=max(abs(q.x)-uBox.x,abs(q.y)-uBox.y); return mix(far*.92,uFrame*uSide*.8,smoothstep(-84.,-78.,a)); }
+  vec3 q=p+r*max(tz,0.); float a=max(abs(q.x)-uBox.x,abs(q.y)-uBox.y), w=5.+max(tz,0.)*.07; vec3 g=p+r*((-uDepth-3200.-p.z)/min(r.z,-.02)); vec2 u=vec2(g.x/6600.+.5,(g.y-380.)/5400.+.5); vec3 y=(exp2(textureLod(tGard,vec2(u.x,clamp(u.y,.02,.98)),3.4+ro*4.).rgb*10.4)-1.)*.05*uOutG*.74; y=mix(y,min(far,vec3(2.2))*.42,smoothstep(1.2,3.,max(abs(u.x-.5),abs(u.y-.5))));
+  return mix(y,uFrame*uSide*.8,smoothstep(-81.-w,-81.+w,a)); }
 vec3 light(){ return max(vR.rgb,vec3(0.))*uRoomG+max(vS,vec3(0.))*uOutG; }
 vec4 surf(vec3 alb,vec3 f0,vec3 n,float ro){ ro=min(1.,ro+min(.42,length(fwidth(normalize(vN)))*.7)); vec3 v=normalize(uCam-vP); float nv=clamp(dot(n,v),.001,1.); vec3 r=reflect(-v,n); vec2 e=brdf(ro,nv); vec3 s=ro>.7?light()*.5:seen(vP,r,ro,vR.a); return fin(alb*light()*.96+s*(f0*e.x+e.y)); }
 vec3 face(){ vec3 n=normalize(vN); return dot(n,uCam-vP)<0.?-n:n; }
@@ -148,7 +150,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
 
   /* ---- the viewer -------------------------------------------------------- */
   let shared; /* light and pictures, loaded once */
-  const load = async () => shared ||= await (async () => { const T = await RE.need3D(); const L = await readLight('assets/slabs/light.webp'), env = lightTexture(L), lv = env.lv.find(l => l.w <= 128); const tl = new T.TextureLoader(), get = (u, srgb = true) => new Promise((ok, no) => tl.load(u, t => { if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, no)); const [gd, wood, floor, lt] = await Promise.all([get('assets/slabs/garden.webp', false), get('assets/slabs/veneer.webp'), get('assets/slabs/VB.webp'), get('assets/slabs/light.webp', false)]); lt.wrapT = T.ClampToEdgeWrapping; lt.anisotropy = 1; gd.wrapS = gd.wrapT = T.ClampToEdgeWrapping; gd.anisotropy = 1; return { T, env, lt, sky: env.lv.find(l => l.w === 16), room: harmonics(lv, true), out: harmonics(lv, false), gd, wood, floor, get, slabs: {} }; })();
+  const load = async () => shared ||= await (async () => { const T = await RE.need3D(); const L = await readLight('assets/slabs/light.webp'), env = lightTexture(L), lv = env.lv.find(l => l.w <= 128); const tl = new T.TextureLoader(), get = (u, srgb = true) => new Promise((ok, no) => tl.load(u, t => { if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; ok(t); }, undefined, no)); const [gd, wood, floor, lt] = await Promise.all([get('assets/slabs/garden.webp', false), get('assets/slabs/veneer.webp'), get('assets/slabs/VB.webp'), get('assets/slabs/light.webp', false)]); lt.wrapT = T.ClampToEdgeWrapping; lt.anisotropy = 1; gd.wrapS = T.MirroredRepeatWrapping; gd.wrapT = T.ClampToEdgeWrapping; gd.anisotropy = 1; return { T, env, lt, sky: env.lv.find(l => l.w === 16), room: harmonics(lv, true), out: harmonics(lv, false), gd, wood, floor, get, slabs: {} }; })();
 
   /* phones and tablets go straight to the light version. computers try the traced one first */
   RE.sampleViewer = async (box, first, onState = () => { }) => {
@@ -166,11 +168,11 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
     const mat = (id, alt, o = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...U, uMat: { value: id }, tAlt: { value: alt || null } }, side: T.DoubleSide, ...o });
     const M = { stone: mat(0), wall: mat(1), frame: mat(2), glass: mat(3, null, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false }), sky: mat(4, G.gd), leaf: mat(5, G.wood), floor: mat(6, G.floor), brass: mat(7), bed: mat(8), white: mat(2) };
     if (lite) {
-      G.lt.minFilter = T.LinearMipmapLinearFilter; const N3 = () => new V3(1, 1, 1); Object.assign(U, { tLight: { value: G.lt }, uK: { value: new V2(.52, .36) }, uSide: { value: N3() }, uBox: { value: N3() }, uPrint: { value: 0 }, uDepth: { value: 150 }, uEx: { value: .8 }, uJ: { value: 1 }, uGr: { value: .045 } });
+      G.lt.minFilter = T.LinearMipmapLinearFilter; const N3 = () => new V3(1, 1, 1); Object.assign(U, { tLight: { value: G.lt }, tGard: { value: G.gd }, uK: { value: new V2(.52, .36) }, uSide: { value: N3() }, uBox: { value: N3() }, uPrint: { value: 0 }, uDepth: { value: 150 }, uEx: { value: .8 }, uJ: { value: 1 }, uGr: { value: .045 } });
       const lm = (k, alt, o = {}) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: LV, fragmentShader: LHEAD + LBODY[k], uniforms: { ...U, tAlt: { value: alt || null } }, side: T.DoubleSide, ...o });
       Object.assign(M, { stone: lm('stone'), wall: lm('wall'), frame: lm('frame'), glass: lm('glass', null, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: false }), sky: lm('sky', G.gd), leaf: lm('leaf', G.wood), floor: lm('floor', G.floor), brass: lm('brass'), bed: lm('bed') });
     }
-    const post = (f, u) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: QUAD, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), mixM = post(MIX, { a: { value: null }, b: { value: null }, k: { value: 1 } }), showM = post(SHOW, { a: { value: null }, ex: { value: 1.12 } });
+    const post = (f, u) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: QUAD, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false }), mixM = post(MIX, { a: { value: null }, b: { value: null }, k: { value: 1 } }), showM = post(SHOW, { a: { value: null }, ex: { value: 1.12 } }), copyM = post(COPY, { a: { value: null } });
     const pass = (m, t) => { quad.material = m; R.setRenderTarget(t); R.render(qs, ortho); };
 
     let still = false, S = { ...first }, parts, grp = new T.Group(), dead = false, n = 0, dirty = true, raf = 0, W = 2, H = 2, scale = 1, rt, live, acc, slow = 0, moving = 0, visible = true; scene.add(grp);
@@ -188,7 +190,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
       };
       const sides = cutEnd ? ['l', 'b'] : door ? ['l', 'r', 't'] : ['l', 'r', 't', 'b'], TT = [0, 2, 6, 14, 30, 60, 110, 190, 300, 460];
       for (const g of list) {
-        const len = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]), br = len > 400 ? [0, 2, 5, 10, 20, 40, 80, 160, 340, 760, 1700].filter(v => v < len * .9).map(v => v / len).concat(1) : len > 25 ? [0, .02, .06, .13, .25, .42, .58, .75, .87, .94, .98, 1] : len > 7 ? [0, .1, .3, .5, .7, .9, 1] : len > 2.5 ? [0, .5, 1] : [0, 1];
+        const len = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]), br = len > 400 ? [0, 2, 5, 9, 14, 20, 28, 38, 50, 65, 84, 110, 145, 200, 290, 440, 760, 1700].filter(v => v < len * .9).map(v => v / len).concat(1) : len > 25 ? [0, .02, .06, .13, .25, .42, .58, .75, .87, .94, .98, 1] : len > 7 ? [0, .1, .3, .5, .7, .9, 1] : len > 2.5 ? [0, .5, 1] : [0, 1];
         const pts = br.map(k => { const x = g.a[0] + (g.b[0] - g.a[0]) * k, z = g.a[1] + (g.b[1] - g.a[1]) * k, a = g.na[0] * (1 - k) + g.nb[0] * k, b = g.na[1] * (1 - k) + g.nb[1] * k, l = Math.hypot(a, b) || 1; return [x, z, a / l, b / l]; });
         for (const s of sides) {
           const own = s === 'l' || s === 'r', h = own ? hh : hw, m0 = !(door && own), m1 = !cutEnd, As = x => m0 ? -(h + x) : -h, Ae = x => cutEnd ? -h + L : h + x, sg = s === 'l' || s === 'b' ? -1 : 1;
@@ -221,7 +223,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
 
     function build() {
       grp.traverse(o => o.geometry?.dispose()); grp.clear(); const t = S.t, D = S.D, o = { t, W: S.W, D }; parts = RE.sampleParts(S.design, o); const reach = RE.sampleReach(parts), front = RE.sampleFront(parts), patti = parts.length > 1, raw = S.view === 'joint', { hw, hh } = dim(), door = S.view === 'door', xw = raw ? t + 10 : patti ? t + 9 : t + .4, zw = raw ? -10 : 0;
-      U.uMode.value = raw ? 0 : door ? 2 : 1; U.uOpen.value.set(hw, hh, S.cut); U.uWall.value.set(xw, zw, D, t); U.uTop.value = front; U.uP0.value = patti ? parts[1].s[0].a[0] : t; U.uRaw.value = raw; U.uJoin.value = S.join === 'V' ? 1 : S.join === 'H' ? 2 : 0; U.uWallC.value.copy(C(raw ? '#8d8a84' : '#dcd7cd'));
+      U.uMode.value = raw ? 0 : door ? 2 : 1; U.uOpen.value.set(hw, hh, S.cut); U.uWall.value.set(xw, zw, D, t); U.uTop.value = front; U.uP0.value = patti ? parts[1].s[0].a[0] : t; U.uRaw.value = raw; U.uJoin.value = S.join === 'V' ? 1 : S.join === 'H' ? 2 : 0; U.uWallC.value.copy(C(raw ? '#8f8a81' : '#e2d6c3'));
       /* stone */
       const code = { zamline: 0, patti: 1, patti2: 2, band: 2 }; parts.forEach((p, i) => { const top = Math.max(...p.s.map(g => g.a[1])); p.s.forEach(g => { const face = p.k === 'zamline' ? g.na[0] < -.99 && g.a[0] < .05 : g.na[1] > .99 && g.a[1] > top - .05; g.cut = face ? 0 : 1; }); add(sweep(p.s, { part: i ? i : code[p.k], trim: 1, poly: RE.samplePoly(p) }), M.stone); });
       if (S.join === 'B' && patti) { const c = reach - t + 6, z = front + 4, e = 4; for (const sx of raw ? [-1] : [-1, 1]) for (const sy of raw ? [-1] : door ? [1] : [-1, 1]) { const x0 = hw + t - 1, y0 = hh + t - 1, pr = [[0, z - e], [e, z]], P = [], N = [], q = (a, b, cc, d) => { const m = new V3().subVectors(new V3(...b), new V3(...a)).cross(new V3().subVectors(new V3(...cc), new V3(...a))).normalize(); if (m.z < -.01) m.negate(); const mid = [(a[0] + cc[0]) / 2 - sx * (x0 + c / 2), (a[1] + cc[1]) / 2 - sy * (y0 + c / 2)]; if (Math.abs(m.z) < .5 && m.x * mid[0] + m.y * mid[1] < 0) m.negate(); for (const k of [a, b, cc, a, cc, d]) { P.push(...k); N.push(m.x, m.y, m.z); } }; const v = (i, j, k) => [sx * (x0 + (i ? c - k : k)), sy * (y0 + (j ? c - k : k)), 0]; const r = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0)], u = [v(0, 0, e), v(1, 0, e), v(1, 1, e), v(0, 1, e)], a = (k, zz) => [k[0], k[1], zz]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; q(a(r[i], 0), a(r[j], 0), a(r[j], z - e), a(r[i], z - e)); q(a(r[i], z - e), a(r[j], z - e), a(u[j], z), a(u[i], z)); } q(a(u[0], z), a(u[1], z), a(u[2], z), a(u[3], z)); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('part', new T.Float32BufferAttribute(new Float32Array(P.length / 3).fill(4), 1)); if (lite) { const n = P.length / 3, A = new Float32Array(n * 4), B = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const X = P[i * 3], id = (X < 0 ? 0 : 1) + 16; A.set([Math.abs(X) - hw, P[i * 3 + 1], P[i * 3 + 2] - t, 1], i * 4); B.set([hsh(id, 3.1) * SLAB, hsh(id, 7.7) * SLAB, 1e3, 0], i * 4); } g.setAttribute('aU', new T.BufferAttribute(A, 4)); g.setAttribute('aV', new T.BufferAttribute(B, 4)); } add(g, M.stone); } }
@@ -239,7 +241,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
         const sash = (x0, x1, z) => { const y0 = -hh + 30, y1 = hh - 30, w = 46; bx(x0, x0 + w, y0, y1, z - 24, z, M.frame); bx(x1 - w, x1, y0, y1, z - 24, z, M.frame); bx(x0 + w, x1 - w, y0, y0 + w, z - 24, z - .5, M.frame); bx(x0 + w, x1 - w, y1 - w, y1, z - 24, z - .5, M.frame); for (const q of [[x0 + w, x0 + w + 4], [x1 - w - 4, x1 - w]]) bx(q[0], q[1], y0 + w, y1 - w, z - 16, z - 7, M.frame); const g = new T.PlaneGeometry(x1 - x0 - 2 * w, y1 - y0 - 2 * w); g.translate((x0 + x1) / 2, (y0 + y1) / 2, z - 12); add(g, M.glass, 5); };
         sash(-hw + 34, 24, F - 10); sash(-24, hw - 34, F - 36);
       }
-      if (!door) { const g = new T.PlaneGeometry(6600, 5400); g.translate(0, 380, -D - 3200); add(g, M.sky, -5); }
+      if (!door) { const g = new T.PlaneGeometry(6600 * 7, 5400 * 5), uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - .5) * 7 + .5, (uv.getY(i) - .5) * 5 + .5); g.translate(0, 380, -D - 3200); add(g, M.sky, -5); }
       sdf(parts.map(RE.samplePoly), reach, front, D); again(); if (lite) bake();
     }
     function sdf(polys, reach, front, D) {
@@ -253,8 +255,9 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
        the room and the garden are cut into 128 patches of light. each point of the model asks how much of
        each patch it can see past the stone, the wall and the window, and what the blocked part bounces back */
     let field = null, job = 0, baked = false, sideE = null;
-    const patches = () => G.patch ||= (() => { const { w, h, o } = G.sky, l = [], shv = (c, n) => { const b = [1, n[1], n[2], n[0], n[0] * n[1], n[1] * n[2], 3 * n[2] * n[2] - 1, n[0] * n[2], n[0] * n[0] - n[1] * n[1]], r = [0, 0, 0]; for (let i = 0; i < 9; i++) { r[0] += c[i].x * b[i]; r[1] += c[i].y * b[i]; r[2] += c[i].z * b[i]; } return r.map(v => Math.max(0, v)); };
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const la = ((y + .5) / h - .5) * Math.PI, lo = ((x + .5) / w - .5) * 2 * Math.PI, d = [Math.sin(lo) * Math.cos(la), Math.sin(la), Math.cos(lo) * Math.cos(la)], k = Math.cos(la) * Math.PI / h * 2 * Math.PI / w / Math.PI, i = (y * w + x) * 4, m = d.map(v => -v); l.push({ d, k, c: [o[i] * k, o[i + 1] * k, o[i + 2] * k], room: d[2] > 0, br: shv(G.room, m).map(v => v * .6 * k), bo: shv(G.out, m).map(v => v * .6 * k) }); }
+    const calm = c => { const l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; return c.map(v => l + (v - l) * .4); };
+    const patches = () => G.patch ||= (() => { const { w, h, o } = G.sky, l = [], shv = (c, n) => { const b = [1, n[1], n[2], n[0], n[0] * n[1], n[1] * n[2], 3 * n[2] * n[2] - 1, n[0] * n[2], n[0] * n[0] - n[1] * n[1]], r = [0, 0, 0]; for (let i = 0; i < 9; i++) { r[0] += c[i].x * b[i]; r[1] += c[i].y * b[i]; r[2] += c[i].z * b[i]; } return calm(r.map(v => Math.max(0, v))); };
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const la = ((y + .5) / h - .5) * Math.PI, lo = ((x + .5) / w - .5) * 2 * Math.PI, d = [Math.sin(lo) * Math.cos(la), Math.sin(la), Math.cos(lo) * Math.cos(la)], k = Math.cos(la) * Math.PI / h * 2 * Math.PI / w / Math.PI, i = (y * w + x) * 4, m = d.map(v => -v); l.push({ d, k, c: calm([o[i] * k, o[i + 1] * k, o[i + 2] * k]), room: d[2] > 0, br: shv(G.room, m).map(v => v * .6 * k), bo: shv(G.out, m).map(v => v * .6 * k) }); }
       l.sort((a, b) => (b.c[0] + b.c[1] + b.c[2]) - (a.c[0] + a.c[1] + a.c[2])); l.side = [[1, 0, 0], [-1, 0, 0], [0, 1, 0]].map(n => [shv(G.room, n), shv(G.out, n)]); return l; })();
     async function bake(wait) {
       const my = ++job, L = patches(), F = field, mode = U.uMode.value, { hw, hh } = dim(), cut = S.cut, xw = U.uWall.value.x, zw = U.uWall.value.y, D = S.D, top = U.uTop.value, far = mode ? 900 : 620, { fl, NX, NZ, x0, z0, sx, sz } = F, x1 = x0 + sx, z1 = z0 + sz, kx = NX / sx, kz = NZ / sz, fx = (xw - 48) / 2, fw = (xw + 48) / 2;
@@ -273,12 +276,12 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
       const list = []; grp.traverse(m => { if (m.isMesh && m.material !== M.sky && m.material !== M.glass) list.push(m.geometry.attributes); }); baked = false; let mark = performance.now();
       /* first a quick go with the brightest patches, then every patch */
       for (const n of wait === 'all' ? [L.length] : [18, L.length]) {
-        const all = [0, 1].map(r => L.filter(q => q.room === !r).reduce((a, q) => a + q.c[1], 0)), got = [0, 1].map(r => L.slice(0, n).filter(q => q.room === !r).reduce((a, q) => a + q.c[1], 0)), gain = [0, 1].map(i => n === L.length ? 1 : Math.min(2.6, all[i] / Math.max(got[i], 1e-6)));
+        const sum = (l, r, c) => l.reduce((a, q) => q.room === !r ? a + q.c[c] : a, 0), gain = [0, 1].map(r => [0, 1, 2].map(c => n === L.length ? 1 : Math.min(3.4, sum(L, r, c) / Math.max(sum(L.slice(0, n), r, c), 1e-6))));
         for (const at of list) {
           const P = at.position.array, N = at.normal.array, A = new Float32Array(at.aR.array.length), B = new Float32Array(at.aS.array.length);
           for (let i = 0, c = P.length / 3; i < c; i++) {
             const nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2], px = P[i * 3] + nx * .8, py = P[i * 3 + 1] + ny * .8, pz = P[i * 3 + 2] + nz * .8; let r0 = 0, r1 = 0, r2 = 0, s0 = 0, s1 = 0, s2 = 0, oa = 0, ob = 0;
-            for (let j = 0; j < n; j++) { const q = L[j], d = q.d, cs = nx * d[0] + ny * d[1] + nz * d[2]; if (cs <= .02) continue; const v = see(px, py, pz, d[0], d[1], d[2]), g = q.room ? gain[0] : gain[1], e = v * cs * g; if (q.room) { r0 += q.c[0] * e; r1 += q.c[1] * e; r2 += q.c[2] * e; oa += q.c[1] * cs * v; ob += q.c[1] * cs; } else { s0 += q.c[0] * e; s1 += q.c[1] * e; s2 += q.c[2] * e; }
+            for (let j = 0; j < n; j++) { const q = L[j], d = q.d, cs = nx * d[0] + ny * d[1] + nz * d[2]; if (cs <= .02) continue; const v = see(px, py, pz, d[0], d[1], d[2]), g = q.room ? gain[0] : gain[1], e = v * cs; if (q.room) { r0 += q.c[0] * e * g[0]; r1 += q.c[1] * e * g[1]; r2 += q.c[2] * e * g[2]; oa += q.c[1] * cs * v; ob += q.c[1] * cs; } else { s0 += q.c[0] * e * g[0]; s1 += q.c[1] * e * g[1]; s2 += q.c[2] * e * g[2]; }
               if (v < 1) { let f = (len + 9) / 55; f = f < 0 ? 0 : f > 1 ? 1 : f; const k = (1 - v) * cs * f * f * (3 - 2 * f), a = avg[hit]; r0 += a[0] * q.br[0] * k; r1 += a[1] * q.br[1] * k; r2 += a[2] * q.br[2] * k; s0 += a[0] * q.bo[0] * k; s1 += a[1] * q.bo[1] * k; s2 += a[2] * q.bo[2] * k; } }
             A[i * 4] = r0; A[i * 4 + 1] = r1; A[i * 4 + 2] = r2; A[i * 4 + 3] = ob > 0 ? oa / ob : 1; B[i * 3] = s0; B[i * 3 + 1] = s1; B[i * 3 + 2] = s2;
             if (!wait && (i & 31) === 0 && performance.now() - mark > 14) { await new Promise(r => setTimeout(r)); if (my !== job || dead) return; mark = performance.now(); }
@@ -293,7 +296,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
     /* ---- stone, finish, light ---- */
     async function dress() {
       const id = S.stone, x = RE.sampleStones.find(q => q.id === id); const tex = await (G.slabs[id] ||= G.get(`assets/slabs/${id}.webp`)); if (dead || S.stone !== id) return; U.tSlab.value = tex; U.uAvg.value.copy(C(x.avg)); U.uBody.value.copy(C(x.body || x.avg)); U.uPrinted.value = !!x.printed; U.uGrain.value = !!x.grain;
-      const f = { P: [.07, 0], H: [.5, 0], L: [.46, 1.5] }[S.finish]; U.uRough.value = f[0]; U.uBump.value = f[1]; const eve = S.light === 'eve'; U.uRoomG.value.set(...(eve ? [1.05, .78, .52] : [1, .985, .96])); U.uOutG.value.set(...(eve ? [.05, .075, .14] : [1, 1, 1])); showM.uniforms.ex.value = eve ? 1.2 : .8; U.uFrame.value.copy(C(S.frame === 'white' ? '#e9e8e4' : '#232528')); if (lite) { U.uPrint.value = x.printed ? 1 : 0; U.uGr.value = x.grain ? .10 : .045; U.uK.value.set(...(x.grain ? [.93, .71] : [.52, .36])); U.uEx.value = eve ? 1.2 : .8; glow(); } again();
+      const f = { P: [.07, 0], H: [.5, 0], L: [.46, 1.5] }[S.finish]; U.uRough.value = f[0]; U.uBump.value = f[1]; const eve = S.light === 'eve'; U.uRoomG.value.set(...(eve ? [1.05, .78, .52] : [1.04, 1.0, .94])); U.uOutG.value.set(...(eve ? [.05, .075, .14] : [1.0, .97, .92])); showM.uniforms.ex.value = eve ? 1.2 : .8; U.uFrame.value.copy(C(S.frame === 'white' ? '#e9e8e4' : '#232528')); if (lite) { U.uPrint.value = x.printed ? 1 : 0; U.uGr.value = x.grain ? .10 : .045; U.uK.value.set(...(x.grain ? [.93, .71] : [.52, .36])); U.uEx.value = eve ? 1.2 : .8; glow(); } again();
     }
 
     /* ---- camera ---- */
@@ -304,11 +307,18 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
     const again = () => { n = 0; dirty = true; tick(); };
     const cr = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 
-    function size() { const r = box.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const q = Math.min(devicePixelRatio || 1, 2) * scale, w = Math.round(r.width * q), h = Math.round(r.height * q); if (w === W && h === H) return; W = w; H = h; R.setPixelRatio(1); R.setSize(W, H, false); cam.aspect = W / H; if (lite) { if (raf) cancelAnimationFrame(raf); raf = 0; frame(performance.now()); return tick(); } [rt, live, ...(acc || [])].forEach(t => t?.dispose()); live = target(W, H, 4); rt = target(W, H, 0); acc = [target(W, H, 0), target(W, H, 0)]; n = 0; if (raf) cancelAnimationFrame(raf); raf = 0; last = performance.now(); frame(last); tick(); }
+    function size() { const r = box.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return; const q = Math.min(devicePixelRatio || 1, lite ? 3 : 2) * scale, w = Math.round(r.width * q), h = Math.round(r.height * q); if (w === W && h === H) return; W = w; H = h; R.setPixelRatio(1); R.setSize(W, H, false); cam.aspect = W / H; if (lite) { n = 0; if (raf) cancelAnimationFrame(raf); raf = 0; frame(performance.now()); return tick(); } [rt, live, ...(acc || [])].forEach(t => t?.dispose()); live = target(W, H, 4); rt = target(W, H, 0); acc = [target(W, H, 0), target(W, H, 0)]; n = 0; if (raf) cancelAnimationFrame(raf); raf = 0; last = performance.now(); frame(last); tick(); }
     const MAXN = RE.sampleFrames || 150; let last = 0;
     function frame(now) {
       raf = 0; if (dead || !visible) return; let mv = 0; for (const k in go) { const d = go[k] - pose[k]; if (Math.abs(d) > (k === 'az' || k === 'el' ? 2e-4 : pose.d * 2e-4)) { pose[k] += d * (reduced ? 1 : .2); mv = 1; } else pose[k] = go[k]; } if (mv) n = 0;
-      if (lite) { if (!U.tSlab.value || !baked || W < 3) return; place(); R.setRenderTarget(null); R.render(scene, cam); n = done ? 999 : 1; if (mv) tick(); else onState('still'); return; }
+      if (lite) {
+        if (!U.tSlab.value || !baked || W < 3) return; const dt = now - last; last = now;
+        /* a slow phone gives up some sharpness for the session, never smoothness */
+        if (mv && moving && dt > 42 && dt < 400) { if (++slow > 7 && scale > .55) { slow = 0; scale *= .8; moving = 0; return size(); } } else if (slow) slow -= .5; moving = mv;
+        if (mv || !done || !soft || n === 0) { place(); R.setRenderTarget(null); R.render(scene, cam); n = mv ? 0 : 1; if (mv || (done && soft)) tick(); else onState('still'); return; }
+        /* still: the same view is drawn again and again a hair to the side and averaged, so thin polished edges read as lines */
+        if (n < SOFT) { polish(n); if (n === 10 || n === SOFT - 1) { copyM.uniforms.a.value = acc[0].texture; pass(copyM, null); } n++; tick(); } else { n = 999; onState('still'); } return;
+      }
       if (!U.tSlab.value || !U.tSdf.value || W < 3) return; const dt = now - last; last = now; /* a slow phone drops resolution while it is being turned, never while it settles, unless each picture takes a third of a second */
       if (mv && moving && dt > 46 && dt < 900) slow++; else if (!mv && n > 2 && dt > 350) slow += 2; else if (slow) slow -= .5; moving = mv; if (slow > 10 && scale > .6 && !RE.sampleFixed) { slow = 0; scale *= .8; return size(); }
       if (n === 0) { U.uFine.value = false; U.uSteps.value = 15; U.uRnd.value.set(.5, .13); place(); R.setRenderTarget(live); R.render(scene, cam); mixM.uniforms.k.value = 1; } else step(n, rt);
@@ -316,6 +326,12 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
       else { fold(n, rt); showM.uniforms.a.value = acc[0].texture; pass(showM, null); n++; }
       if (n < (dt > 90 ? 70 : MAXN) || mv) tick(); else onState('still');
     }
+    const SOFT = 26; let soft = lite && okHalf && RE.sampleSoft !== false, sw = 0, sh = 0;
+    const polish = i => {
+      if (sw !== W || sh !== H || !acc) { [rt, ...(acc || [])].forEach(t => t?.dispose()); rt = target(W, H, 0); acc = [target(W, H, 0), target(W, H, 0)]; sw = W; sh = H; }
+      place((cr(i, 2) - .5) * 2.4 / W, (cr(i, 3) - .5) * 2.4 / H); R.setRenderTarget(rt); if (i === 1 && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { soft = false; R.setRenderTarget(null); return; }
+      R.render(scene, cam); mixM.uniforms.a.value = acc[0].texture; mixM.uniforms.b.value = rt.texture; mixM.uniforms.k.value = 1 / i; pass(mixM, acc[1]); acc.reverse(); R.setRenderTarget(null); U.uJit.value.set(0, 0);
+    };
     const step = (i, t) => { U.uFine.value = true; U.uSteps.value = 26; U.uRnd.value.set(cr(i, 2), cr(i, 3)); place((cr(i, 5) - .5) * 2 / W, (cr(i, 7) - .5) * 2 / H); R.setRenderTarget(t); R.render(scene, cam); };
     /* the quick first picture hands over smoothly to the traced one */
     const fold = (i, t) => { mixM.uniforms.a.value = acc[0].texture; mixM.uniforms.b.value = t.texture; mixM.uniforms.k.value = 1 / (i + 11); pass(mixM, acc[1]); acc.reverse(); };
@@ -341,7 +357,7 @@ vec3 rough(vec3 n,vec2 q,float k){ float e=.14,h=vn(q)+.5*vn(q*2.3),x=vn(q+vec2(
       thumb(w) { if (lite) { if (!baked) return ''; place(); R.render(scene, cam); } else { if (!showM.uniforms.a.value) return ''; pass(showM, null); } const c = document.createElement('canvas'), q = Math.min(cv.width, cv.height); c.width = c.height = w; c.getContext('2d').drawImage(cv, (cv.width - q) / 2, (cv.height - q) / 2, q, q, 0, 0, w, w); return c.toDataURL('image/jpeg', .8); },
       /* a finished still for the approval sheet */
       async shot(view, w, h, frames = 40, from) {
-        if (lite) { const keep = { v: S.view, go: { ...go }, vis: visible }, m = Math.min(2, 2400 / Math.max(w, h)); cancelAnimationFrame(raf); raf = 0; visible = false; S.view = view; build(); await bake('all'); W = Math.round(w * m); H = Math.round(h * m); R.setSize(W, H, false); cam.aspect = w / h; Object.assign(pose, home(view), from || {}); still = true; place(); R.render(scene, cam); still = false; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, w, h); S = { ...S, view: keep.v }; visible = keep.vis; W = H = 2; build(); Object.assign(go, keep.go); Object.assign(pose, keep.go); size(); tick(); return c; }
+        if (lite) { const keep = { v: S.view, go: { ...go }, vis: visible }, m = Math.min(2, 2400 / Math.max(w, h)); cancelAnimationFrame(raf); raf = 0; visible = false; S.view = view; build(); await bake('all'); W = Math.round(w * m); H = Math.round(h * m); R.setSize(W, H, false); cam.aspect = w / h; Object.assign(pose, home(view), from || {}); still = true; if (soft) { for (let i = 1; i < 13; i++) polish(i); copyM.uniforms.a.value = acc[0].texture; pass(copyM, null); } else { place(); R.render(scene, cam); } still = false; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, w, h); S = { ...S, view: keep.v }; visible = keep.vis; W = H = 2; build(); Object.assign(go, keep.go); Object.assign(pose, keep.go); size(); tick(); return c; }
         const keep = { S: { ...S }, go: { ...go }, W, H, scale }; cancelAnimationFrame(raf); raf = 0; const wasV = visible; visible = false; S.view = view; build(); W = w; H = h; R.setSize(w, h, false); cam.aspect = w / h; [rt, live, ...acc].forEach(t => t.dispose()); live = target(w, h, 4); rt = target(w, h, 0); acc = [target(w, h, 0), target(w, h, 0)]; Object.assign(pose, home(view), from || {}); acc[0].k = 1;
         for (let i = 1; i <= frames; i++) { step(i, rt); mixM.uniforms.a.value = acc[0].texture; mixM.uniforms.b.value = rt.texture; mixM.uniforms.k.value = 1 / i; pass(mixM, acc[1]); acc.reverse(); if (i % 6 === 0) await new Promise(r => setTimeout(r)); if (dead) return null; }
         showM.uniforms.a.value = acc[0].texture; pass(showM, null); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0); S = { ...S, view: keep.S.view }; visible = wasV; W = H = 2; build(); Object.assign(go, keep.go); Object.assign(pose, keep.go); size(); tick(); return c;

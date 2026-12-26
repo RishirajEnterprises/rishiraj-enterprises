@@ -27,14 +27,14 @@ RE.upright = ['terminal', 'spa', 'spa2', 'foodcourt', 'lobby', 'villa', 'clubhou
 RE.years = () => new Date().getFullYear() - RE.site.since;
 
 RE.stats = [
-  { n: () => RE.years(), suffix: '', label: 'years in practice', note: 'Established in Guwahati in 1985' },
+  { n: () => RE.years(), suffix: '', label: 'years in practice', note: 'Established in 1985' },
   { n: () => 25, suffix: 'M+', label: 'square feet built', note: 'Hospitality, corporate, residential and public interiors' },
   { n: () => 1200, suffix: '+', label: 'skilled people', note: 'Masons, joiners, supervisors, engineers and designers' },
   { n: () => 500, suffix: '+', label: 'happy clients', note: 'Developers, hoteliers, institutions and homeowners' },
   { n: () => 45, suffix: '', label: 'design awards', note: 'For architecture, interiors and craft' }
 ];
 
-RE.ribbon = ['Marble and stone', 'Woodwork and joinery', 'Turnkey construction', 'Interior fit-out', 'Architecture', 'Seismic-rated structures', 'Since 1985', 'Guwahati, pan India'];
+RE.ribbon = ['Marble and stone', 'Woodwork and joinery', 'Turnkey construction', 'Interior fit-out', 'Architecture', 'Seismic-rated structures', 'Since 1985', 'Pan India'];
 
 /* captions for the opening film; t = position in the film, 0 to 1 */
 RE.filmStages = [
@@ -80,8 +80,7 @@ RE.values = ['Integrity', 'Safety', 'Quality', 'Coordination', 'Transparency', '
 
 RE.leaders = [
   { name: 'Rajesh M. Suthar', role: 'Chairman & Managing Director', img: 'rajesh', bio: 'Rajesh sets the direction of the company and the standard of finish it is held to. Client relationships, major commissions and stone selection sit with him.' },
-  { name: 'Hanuman M. Suthar', role: 'Director', img: 'hanuman', bio: 'Hanuman oversees execution: site mobilisation, trade supervision, safety and the masons, joiners and engineers who make up the workforce.' },
-  { name: 'Vineet M. Suthar', role: 'CEO', img: 'vineet', bio: 'Vineet runs growth, design and technology, from the 3D workflow and client portal to the company\u2019s work beyond the Northeast.' }
+  { name: 'Hanuman M. Suthar', role: 'Director', img: 'hanuman', bio: 'Hanuman oversees execution: site mobilisation, trade supervision, safety and the masons, joiners and engineers who make up the workforce.' }
 ];
 
 RE.timeline = [
@@ -114,7 +113,7 @@ RE.faq = [
   ['How long does a typical project take?', 'A residential interior fit-out usually runs 8 to 14 weeks. Full turnkey construction projects range from 6 months to 2 years depending on scale and approvals. The planner above gives a range for your size and scope.'],
   ['Do you handle approvals and licensing?', 'Yes. Our team manages statutory drawings, municipal approvals and liaison work as part of the architecture scope, so you don\u2019t have to coordinate it separately.'],
   ['Can you take over a project mid-construction?', 'We regularly step into stalled or handed-off projects. We start with a site and drawing audit before quoting on the remaining scope.'],
-  ['What areas do you serve?', 'We are headquartered in Guwahati and serve clients across India, from concept through delivery. Site teams, supervision and materials are mobilised to wherever the project is.'],
+  ['What areas do you serve?', 'We serve clients across India, from concept through delivery. Site teams, supervision and materials are mobilised to wherever the project is.'],
   ['Do you provide 3D visualisation before construction begins?', 'Yes. Every project is coordinated digitally before issue, and most clients walk through an interactive 3D massing study during design, similar to the explorer on this page, before detailed drawings are finalised.'],
   ['What building codes and standards do you follow?', 'All structural and architectural work follows the National Building Code of India and the relevant seismic provisions of IS 1893 for this region\u2019s hazard classification, alongside local municipal building bye-laws.'],
   ['Can we hire you only for marble or only for joinery?', 'Yes. Stone and wood are our two oldest trades and either can be engaged as a separate package, with its own drawings, quality plan and supervision.'],

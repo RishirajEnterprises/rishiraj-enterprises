@@ -22,9 +22,9 @@
   F.fit = c => { const d = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 1.5), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; } };
 
   F.preload = async onp => {
-    F.set = F.pick(); const first = [0, 1, 2, 13]; let n = 0;
+    F.set = F.pick(); const first = reduced ? [13] : [0, 1, 2]; let n = 0;
     await Promise.all(first.map(i => F.load(i).then(() => onp(++n / first.length)))); F.ready = true;
-    (async () => { for (let i = 3; i < 13; i += 2) await Promise.all([F.load(i), i < 12 && F.load(i + 1)]); })();
+    (async () => { for (let i = 3; i < 14; i += 2) await Promise.all([F.load(i), i < 13 && F.load(i + 1)]); })();
   };
 
   F.init = () => {
@@ -63,10 +63,10 @@
   /* our story, with captions set in type rather than burned in */
   F.cinema = () => {
     const box = $('#cinema'); let v, lastFocus;
-    const CAPS = [[.6, 4.2, 'It begins as a line'], [4.6, 9, 'Then the ground takes the load'], [9.9, 12.5, 'Stone, matched slab by slab'], [12.9, 15.5, 'Timber, fitted by our own joiners'], [15.900, 18.5, 'Rooms people remember'], [18.9, 21.5, 'Places that never close'], [21.9, 24.5, 'Buildings that welcome the rain'], [24.9, 29.4, 'Since 1985, from Guwahati'], [30.4, 90, 'Spaces built to last, designed to be felt']];
-    const close = () => { v?.pause(); box.hidden = true; box.replaceChildren(); RE.unlock(); lastFocus?.focus({ preventScroll: true }); };
+    const CAPS = [[.6, 4.2, 'It begins as a line'], [4.6, 9, 'Then the ground takes the load'], [9.9, 12.5, 'Stone, matched slab by slab'], [12.9, 15.5, 'Timber, fitted by our own joiners'], [15.900, 18.5, 'Rooms people remember'], [18.9, 21.5, 'Places that never close'], [21.9, 24.5, 'Buildings that welcome the rain'], [24.9, 29.4, 'Since 1985, across India'], [30.4, 90, 'Spaces built to last, designed to be felt']];
+    const close = () => { v?.pause(); RE.fade(box, false, () => { box.replaceChildren(); RE.unlock(); }); lastFocus?.focus({ preventScroll: true }); };
     document.addEventListener('click', e => {
-      if (!e.target.closest('[data-film-open]')) return; lastFocus = document.activeElement; box.hidden = false; RE.lock(); const tall = innerHeight > innerWidth * 1.15; box.classList.toggle('tall', tall); box.classList.remove('end');
+      if (!e.target.closest('[data-film-open]')) return; lastFocus = document.activeElement; RE.fade(box, true); RE.lock(); const tall = innerHeight > innerWidth * 1.15; box.classList.toggle('tall', tall); box.classList.remove('end');
       box.innerHTML = `<button class="sh-x" type="button">Close<b></b></button><video playsinline preload="auto" src="assets/video/story${tall ? '-p' : ''}.mp4" poster="${RE.img(tall ? 'clubhouse_p' : 'clubhouse')}"></video><div class="cin-end" aria-hidden="true">${RE.logoSVG()}</div><p class="cin-sub" aria-live="polite"></p><div class="tr"><button class="btn btn-hot" type="button">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Film position"></div>`;
       v = $('video', box); const cap = $('.cin-sub', box), pb = $('.tr button', box), rg = $('.tr input', box); $('.sh-x', box).focus();
       const label = () => { pb.textContent = v.ended ? 'Play again' : v.paused ? 'Play' : 'Pause'; }; ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, () => { label(); box.classList.toggle('end', v.ended); }));

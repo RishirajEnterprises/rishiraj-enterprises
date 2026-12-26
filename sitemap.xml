@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://rishiraj.co.in/</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://rishiraj.co.in/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/materials/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/engineering/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/process/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/marble-granite-natural-stone/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/woodwork-carpentry-joinery/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/turnkey-construction/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/interior-fit-out/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/architecture/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/interior-design/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/project-management/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/civil-preparatory-works/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/renovation-retrofit/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/services/sustainability-consulting/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/marble-window-door-frame-designs/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/pcc-calculator/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/grout-epoxy-calculator/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/tile-adhesive-calculator/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/tools/unit-converter/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/design-build/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/stone-and-wood-specialists/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/manpower/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/execution-strategy/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/quality-control/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://rishiraj.co.in/handbook/health-safety-environment/</loc><lastmod>2026-12-26</lastmod></url>
+</urlset>

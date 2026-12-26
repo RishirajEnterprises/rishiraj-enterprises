@@ -8,7 +8,7 @@
 
   function projects() {
     const feat = RE.projects.filter(p => p.featured), st = $('.stack');
-    st.innerHTML = feat.map((p, i) => `<button class="panel" type="button" data-open="project-${p.id}" data-cursor="Open">${RE.pic(p.img, `alt="" width="1120" height="700"${i ? ' loading="lazy"' : ''}`)}<span class="panel-n">${i + 1} of ${feat.length}</span><span class="panel-t"><span class="meta"><span>${p.type}</span><span>${esc(p.place)}</span><span>${p.year}</span></span><h3>${esc(p.name)}</h3><p>${esc(p.line)}</p></span></button>`).join('');
+    st.innerHTML = feat.map((p, i) => `<button class="panel" type="button" data-open="project-${p.id}" data-cursor="Open">${RE.pic(p.img, 'alt="" width="1120" height="700" loading="lazy"')}<span class="panel-n">${i + 1} of ${feat.length}</span><span class="panel-t"><span class="meta"><span>${p.type}</span><span>${esc(p.place)}</span><span>${p.year}</span></span><h3>${esc(p.name)}</h3><p>${esc(p.line)}</p></span></button>`).join('');
     /* as the next panel slides over, the one beneath sinks back and dims */
     if (!reduced) { const P = $$('.panel', st).map(p => [p, $('img', p)]); const f = () => { const h = innerHeight, tops = P.map(q => q[0].getBoundingClientRect().top); if (tops[0] > h || st.getBoundingClientRect().bottom < 0) return; P.forEach(([, im], i) => { const over = i < P.length - 1 ? clamp(1 - tops[i + 1] / h) : 0, enter = clamp(tops[i] / h); im.style.transform = `translate3d(0,${(-9 * enter).toFixed(2)}%,0) scale(${(1 + over * .14).toFixed(4)})`; im.style.filter = over > .01 ? `brightness(${(1 - over * .65).toFixed(3)})` : ''; }); }; addEventListener('scroll', f, { passive: true }); f(); }
     const types = ['All', ...new Set(RE.projects.map(p => p.type))], f = $('.filt'), g = $('.proj-grid'), n = $('.proj-n');
@@ -38,7 +38,7 @@
   RE.icon = k => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${ICON[k].replace(/<(path|circle)/g, '<$1 pathLength="1"')}</svg>`;
 
   function handbook() {
-    $('.pillars').innerHTML = RE.pillars.map(p => `<button class="pillar" type="button" data-open="pillar-${p.id}">${RE.icon(p.icon)}<div><h3>${esc(p.name)}</h3>${innerWidth < 900 ? `<p>${esc(p.line)}</p>` : ''}</div>${innerWidth < 900 ? '' : `<p>${esc(p.line)}</p>`}<span class="round" aria-hidden="true">${arrow}</span></button>`).join('');
+    $('.pillars').innerHTML = RE.pillars.map(p => RE.link('pillar-' + p.id, 'pillar', '', `${RE.icon(p.icon)}<div><h3>${esc(p.name)}</h3>${innerWidth < 900 ? `<p>${esc(p.line)}</p>` : ''}</div>${innerWidth < 900 ? '' : `<p>${esc(p.line)}</p>`}<span class="round" aria-hidden="true">${arrow}</span>`)).join('');
     $('.proc-l').innerHTML = RE.process.map(p => `<li><button type="button" data-open="process-${p.id}"><h4>${esc(p.name)}</h4><p>${esc(p.line)}</p><span>What you receive</span></button></li>`).join('');
     $('.cap-l').innerHTML = RE.capabilities.map(c => `<button class="cap rise" type="button" data-open="capability-${c.id}"><span class="t">${esc(c.tag)}</span><h3>${esc(c.title)}</h3><p>${esc(c.line)}</p><span class="link">Read the detail</span></button>`).join('');
   }
@@ -63,7 +63,9 @@
       $$('.gan u', E).forEach((e, i) => e.style.setProperty('--f', done(T[i], d - slip(d)))); $('.gan', E).style.setProperty('--now', d / DAYS); $('.act', E).setAttribute('d', pts(real, d) || 'M0 190'); const c = $('.curve circle', E); c.setAttribute('cx', d / DAYS * 500); c.setAttribute('cy', 190 - r * 180);
       $$('.proc-t b', E).forEach((e, i) => { const b = BUY[i], k = d < b[1] ? 0 : d < b[2] - 14 ? 1 : d < b[2] ? 2 : 3; e.textContent = STG[k][0]; e.style.setProperty('--c', STG[k][1]); }); $$('.heat i', E).forEach(i => i.style.setProperty('--o', +i.dataset.w <= w ? 1 : .28));
     };
-    let user = false; rg.addEventListener('input', () => { user = true; set(+rg.value); }); set(88);
+    let user = false; rg.addEventListener('input', () => { user = true; set(+rg.value); });
+    /* hold the tallest state open, so the page below never moves while the days run */
+    const room = () => { const L = [$('.erp-kp', E), $('.proc-t', E)]; L.forEach(e => { e.style.minHeight = ''; }); const m = [0, 0]; [1, 45, 75, 96, 140, DAYS].forEach(d => { set(d); L.forEach((e, i) => { m[i] = Math.max(m[i], e.offsetHeight); }); }); L.forEach((e, i) => { e.style.minHeight = m[i] + 'px'; }); set(+rg.value); }; let rw = 0; const fit = () => { if (innerWidth !== rw) { rw = innerWidth; room(); } }; setTimeout(() => (document.fonts?.ready || Promise.resolve()).then(fit), 60); addEventListener('resize', fit);
     if (!reduced) new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); const q = { d: 0 }; gsap.to(q, { d: 112, duration: 3.4, ease: 'power2.inOut', onUpdate: () => { if (!user) { rg.value = q.d; set(Math.round(q.d)); } } }); }, { threshold: .3 }).observe(E);
   }
 

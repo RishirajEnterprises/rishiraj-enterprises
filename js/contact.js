@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const { $, $$, esc } = RE;
-  RE.enquire = ({ service, message }) => { RE.closeSheet?.(true); const s = $('#f-service'), m = $('#f-message'); if (service && [...s.options].some(o => o.value === service)) s.value = service; if (message) m.value = message; RE.scrollTo('#form', { offset: -90 }); RE.toast('Added to your message below'); setTimeout(() => $('#f-name').focus({ preventScroll: true }), RE.reduced ? 0 : 1500); };
+  RE.enquire = ({ service, message }) => { const s = $('#f-service'), m = $('#f-message'); if (service && [...s.options].some(o => o.value === service)) s.value = service; if (message) m.value = message; if (!RE.leaveTo?.('#form', -90)) RE.travel('#form', -90); RE.toast('Added to your message below'); setTimeout(() => $('#f-name').focus({ preventScroll: true }), RE.reduced ? 0 : 1500); };
 
   RE.initContact = () => {
     const S = RE.site, f = $('#form'), say = $('.form-say'); $('#f-service').innerHTML = `<option value="" disabled selected>Select a service</option>${RE.services.map(s => `<option>${esc(s.name)}</option>`).join('')}<option>General consultation</option>`;
