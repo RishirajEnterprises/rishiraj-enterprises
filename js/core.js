@@ -12,8 +12,8 @@ window.RE = window.RE || {};
   const img = n => `assets/img/${n}.webp`;
   /* full-screen pictures get an upright crop on phones */
   const pic = (n, o = '') => RE.upright.includes(n) ? `<picture><source media="(max-aspect-ratio: 4/5)" srcset="${img(n + '_p')}"><img src="${img(n)}" ${o}></picture>` : `<img src="${img(n)}" ${o}>`;
-  const fmt = n => Math.round(n).toLocaleString('en-IN');
-  Object.assign(RE, { $, $$, reduced, fine, clamp, lerp, smooth, esc, arrow, img, pic, fmt });
+  const NF = {}, num = (n, d = 0, m = 0) => (NF[d + '.' + m] ||= new Intl.NumberFormat('en-IN', { minimumFractionDigits: m, maximumFractionDigits: d })).format(n), fmt = n => num(Math.round(n));
+  Object.assign(RE, { $, $$, reduced, fine, clamp, lerp, smooth, esc, arrow, img, pic, fmt, num });
 
   RE.logoSVG = () => { const [x, y, w, h] = RE.logo.box.split(' '); return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${RE.logo.letters.map((d, i) => `<path pathLength="1" style="--i:${i}" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`; };
 
@@ -40,6 +40,12 @@ window.RE = window.RE || {};
 
   /* call fn(visible) as an element enters and leaves the screen */
   RE.watch = (el, fn, margin = '120px') => new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting)), { rootMargin: margin }).observe(el);
+
+  /* one place for everything that moves with the scroll. first every part reads where it stands, then every part moves,
+     so the browser lays the page out once for a frame and not once for each part. what is far from the screen is left alone */
+  const FO = []; let due = 0; const stir = () => { due ||= requestAnimationFrame(() => { due = 0; const L = FO.filter(o => o.on), v = L.map(o => o.read()); L.forEach((o, i) => o.write(v[i])); }); };
+  RE.follow = (el, read, write, margin = '300px') => { const o = { on: !el, read, write }; FO.push(o); if (el) RE.watch(el, v => { o.on = v; if (v) stir(); }, margin); else stir(); };
+  addEventListener('scroll', stir, { passive: true }); addEventListener('resize', stir);
 
   RE.toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(RE._tt); RE._tt = setTimeout(() => t.classList.remove('show'), 2800); };
   RE.copy = async (v, what = 'Copied') => { try { await navigator.clipboard.writeText(v); RE.toast(what); } catch { RE.toast(v); } };
@@ -90,7 +96,7 @@ window.RE = window.RE || {};
     /* header hides on the way down, returns on the way up */
     let last = 0, down = false; const top = $('#top'), wa = $('#wa'); wa.href = `https://wa.me/${RE.site.whatsapp}?text=${encodeURIComponent('Hello Rishiraj Enterprises, I would like to discuss a project.')}`;
     const con = $('#contact'), home = $('#home');
-    addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { down = y > last; top.classList.toggle('hide', down && y > innerHeight * .9 && !document.documentElement.classList.contains('menu-open')); last = y; } wa.classList.toggle('off', (down && innerWidth < 800) || y < home.offsetHeight - innerHeight * .3 || con.getBoundingClientRect().top < innerHeight * .6); }, { passive: true });
+    RE.follow(null, () => [scrollY, home.offsetHeight, con.getBoundingClientRect().top], ([y, h, c]) => { if (Math.abs(y - last) > 6) { down = y > last; top.classList.toggle('hide', down && y > innerHeight * .9 && !document.documentElement.classList.contains('menu-open')); last = y; } wa.classList.toggle('off', (down && innerWidth < 800) || y < h - innerHeight * .3 || c < innerHeight * .6); });
     /* current section in the header links */
     const links = $$('.quick a'); links.forEach(a => { const s = $(a.getAttribute('href')); if (s) new IntersectionObserver(e => a.classList.toggle('on', e[0].isIntersecting), { rootMargin: '-45% 0px -50% 0px' }).observe(s); });
 
@@ -115,13 +121,16 @@ window.RE = window.RE || {};
     b.addEventListener('click', () => RE.menu(!root.classList.contains('menu-open')));
     document.addEventListener('keydown', e => { if (!root.classList.contains('menu-open')) return; if (e.key === 'Escape') { RE.menu(false); b.focus(); } });
     /* search */
-    const idx = [...RE.services.map(s => ['service-' + s.id, s.name, 'Service', s.short + ' ' + s.lede + ' ' + s.scope.join(' ')]), ...RE.projects.map(p => ['project-' + p.id, p.name, 'Project', [p.type, p.place, p.line, ...p.packages].join(' ')]), ...RE.materials.map(x => ['material-' + x.id, x.name, 'Material', [x.kind, x.from, x.use, x.line].join(' ')]), ...RE.pillars.map(x => ['pillar-' + x.id, x.name, 'Handbook', x.line + x.lede + JSON.stringify(x.blocks)]), ...RE.capabilities.map(x => ['capability-' + x.id, x.title, 'Engineering', x.line]), ...RE.tools.map(x => ['tool-' + x.id, x.name, 'Tool', x.short + ' ' + x.key]), ...RE.sampleDesigns.map(x => ['tool-sample-' + x.id, x.name, x.id, x.line + ' ' + x.id + ' window door frame patti']), ['about-us', 'Our story', 'Company', 'history leadership vision mission values team directors']];
+    const idx = [...RE.services.map(s => ['service-' + s.id, s.name, 'Service', s.short + ' ' + s.lede + ' ' + s.scope.join(' ')]), ...RE.projects.map(p => ['project-' + p.id, p.name, 'Project', [p.type, p.place, p.line, ...p.packages].join(' ')]), ...RE.materials.map(x => ['material-' + x.id, x.name, 'Material', [x.kind, x.from, x.use, x.line].join(' ')]), ...RE.pillars.map(x => ['pillar-' + x.id, x.name, 'Handbook', x.line + x.lede + JSON.stringify(x.blocks)]), ...RE.capabilities.map(x => ['capability-' + x.id, x.title, 'Engineering', x.line]), ...RE.tools.map(x => ['tool-' + x.id, x.name, 'Tool', x.short + ' ' + x.key]), ...RE.sampleDesigns.map(x => ['tool-sample-' + x.id, x.name, x.id, x.line + ' ' + x.id + ' window door frame patti']), ['all-projects', 'The project record', 'Projects', RE.record.flatMap(g => g.rows.map(r => r.n + ' ' + r.at + ' ' + (r.by || ''))).join(' ')], ['about-us', 'Our story', 'Company', 'history leadership vision mission values team directors strengths']];
     const out = $('.find-out'); $('#find').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); if (q.length < 2) return out.replaceChildren(); const hit = idx.map(r => [r, r[1].toLowerCase().includes(q) ? 2 : r[3].toLowerCase().includes(q) ? 1 : 0]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 6); out.innerHTML = hit.length ? hit.map(([r]) => `<a href="#${r[0]}">${esc(r[1])}<span>${r[2]}</span></a>`).join('') : '<p>Nothing matches yet. Try stone, hotel, seismic or teak.</p>'; });
   }
 
   function initCursor() {
     if (!fine || reduced) return; const c = $('#cur'), i = c.firstElementChild, x = gsap.quickTo(c, 'x', { duration: .35, ease: 'power3' }), y = gsap.quickTo(c, 'y', { duration: .35, ease: 'power3' });
-    addEventListener('pointermove', e => { x(e.clientX); y(e.clientY); const t = e.target.closest?.('[data-cursor]'); if (t) i.textContent = t.dataset.cursor; c.classList.toggle('on', !!t); }, { passive: true });
+    const name = e => { const t = e.target.closest?.('[data-cursor]'); if (t) i.textContent = t.dataset.cursor; c.classList.toggle('on', !!t); };
+    addEventListener('pointermove', e => { x(e.clientX); y(e.clientY); name(e); }, { passive: true });
+    /* the page can move under a still mouse, and a press can open something over it. the label must not be left behind */
+    addEventListener('pointerover', name, { passive: true }); addEventListener('click', () => c.classList.remove('on'), true);
   }
 
   function initArrows() { document.addEventListener('click', e => { const b = e.target.closest('.arrows .round'); if (!b) return; const row = document.getElementById(b.parentNode.dataset.for) || b.closest('#lightbox')?.querySelector('.lb-row'); if (!row) return; const dir = b === b.parentNode.firstElementChild ? -1 : 1, w = row.firstElementChild.getBoundingClientRect().width; row.scrollBy({ left: dir * (w + 14), behavior: reduced ? 'auto' : 'smooth' }); });

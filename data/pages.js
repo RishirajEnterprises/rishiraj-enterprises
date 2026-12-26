@@ -23,12 +23,17 @@ RE.paths = {
   "pillar-quality": "handbook/quality-control/",
   "pillar-safety": "handbook/health-safety-environment/"
 };
-/* these too, but search engines are asked to leave them out for now */
+/* these too. most of them ask search engines to leave them out for now */
 RE.also = {
+  "all-projects": "projects/",
   "project-lgbi": "projects/lgbi-airport-terminal-2/",
   "project-spa": "projects/spa-and-restaurant-ganeshguri/",
   "project-southcity": "projects/south-city-mall-food-court/",
   "project-sanganeria": "projects/sanganeria-niwas/",
+  "project-taj": "projects/taj-lands-end-luxury-suites/",
+  "project-prakriti": "projects/prakriti-bungalow/",
+  "project-radisson": "projects/radisson-blu-convention-centre/",
+  "project-hyatt": "projects/hyatt-regency-guest-rooms/",
   "project-nagaon": "projects/nagaon-nursing-and-maternity-home/",
   "project-shakti": "projects/residential-duplex-shakti-steel/",
   "project-arohan": "projects/arohan-clubhouse/",

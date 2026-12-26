@@ -8,7 +8,7 @@
 .film-head, .film-cap { position: absolute; left: var(--gut); right: var(--gut); bottom: max(98px, calc(env(safe-area-inset-bottom, 0px) + 98px)); display: grid; gap: 20px; max-width: 1050px; }
 .film-head .lead, .film-cap .lead { color: #dbe7f2; max-width: 34em; }
 .film-head .h-xl { max-width: 9.2em; }
-.film-cap { opacity: 0; pointer-events: none; }
+.film-cap { opacity: 0; visibility: hidden; pointer-events: none; }
 .film-cap .h-l { max-width: 11em; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; }
 .acts[hidden] { display: none; }
@@ -106,6 +106,8 @@
 .pj h3 { font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 350; } .pj p { color: var(--mut); }
 @media (min-width: 700px) { .pj { grid-column: span 6; } }
 @media (min-width: 1100px) { .pj:nth-child(6n+1), .pj:nth-child(6n+5) { grid-column: span 7; } .pj:nth-child(6n+2), .pj:nth-child(6n+4) { grid-column: span 5; } .pj:nth-child(6n+2) img, .pj:nth-child(6n+1) img { aspect-ratio: auto; height: 34vw; } .pj:nth-child(6n+3), .pj:nth-child(6n+6) { grid-column: span 12; } .pj:nth-child(6n+3) img, .pj:nth-child(6n+6) img { aspect-ratio: 21/8; } .pj:nth-child(6n+4) img, .pj:nth-child(6n+5) img { aspect-ratio: auto; height: 34vw; } .proj-grid.few .pj { grid-column: span 6; } .proj-grid.few .pj img { height: auto; aspect-ratio: 16/10; } }
+/* the last row is always full, however many projects there are */
+@media (min-width: 1100px) { .proj-grid:not(.few) .pj:nth-child(6n+3):nth-last-child(2) { grid-column: span 5; } .proj-grid:not(.few) .pj:nth-child(6n+4):last-child { grid-column: span 7; } .proj-grid:not(.few) .pj:nth-child(6n+3):nth-last-child(2) img { aspect-ratio: auto; height: 34vw; } .proj-grid:not(.few) .pj:nth-child(6n+1):last-child { grid-column: span 12; } .proj-grid:not(.few) .pj:nth-child(6n+1):last-child img { aspect-ratio: 21/8; height: auto; } }
 @media (hover: hover) { .pj:hover img { transform: scale(1.05); } }
 .map-g { display: grid; gap: 34px; margin-top: clamp(80px, 11vw, 180px); } @media (min-width: 960px) { .map-g { grid-template-columns: 1fr 1.6fr; align-items: center; } }
 .map-t { display: grid; gap: 14px; } .map-s svg { width: 100%; overflow: visible; }
@@ -194,3 +196,18 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.18); }
 .foot-b { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; padding-block: 30px max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)); font-size: .95rem; }
 
 @media (max-width: 640px) { .meta { font-size: .94rem; gap: 4px 8px; } .meta span + span::before { margin-right: 9px; transform: rotate(45deg) translate(-3px, 0); } }
+
+/* a phone held sideways has little height: the opening words shrink to fit below the header */
+@media (max-height: 520px) and (min-width: 560px) {
+  .film-head, .film-cap { gap: 12px; bottom: max(82px, calc(env(safe-area-inset-bottom, 0px) + 76px)); max-width: 860px; }
+  .film-head .h-xl { font-size: min(7.4vw, 13.5svh); max-width: 11em; } .film-cap .h-l { font-size: min(6vw, 12svh); max-width: 15em; }
+  .film-head .lead, .film-cap .lead { font-size: .98rem; line-height: 1.4; max-width: 40em; } .film-head .btn, .film-cap .btn { min-height: 44px; height: 44px; }
+}
+
+/* map: the country first, the north-east close up on request. on a phone the list sits under the map, where the finger is */
+@media (max-width: 959px) { .map-g { display: flex; flex-direction: column; } .map-t { display: contents; } .map-t > h3 { margin-bottom: -20px; } .map-s { order: 2; } .map-list { order: 3; } }
+.map-s { position: relative; } .map-s .seg { margin-bottom: 26px; } .map-v { display: none; } .map-v.on { display: block; animation: map-in .5s var(--out); } @keyframes map-in { from { opacity: 0; transform: scale(.985); } }
+.map-v[data-v='india'] .st { stroke-width: .8; } .map-v[data-v='india'] .st.as { stroke: #45484d; fill: #26282c; stroke-width: .8; } .map-v[data-v='india'] text { font-size: 31px; }
+.pin.lens rect { fill: rgba(255, 106, 19, .1); stroke: var(--orange); stroke-width: 2; stroke-dasharray: 9 8; transition: fill .3s; } .pin.lens:hover rect, .pin.lens:focus-visible rect { fill: rgba(255, 106, 19, .24); }
+.map-list p { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); } .map-list .mut { text-align: right; flex: none; max-width: 48%; }
+.proj-all { margin-top: clamp(34px, 4.5vw, 70px); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 26px; } .proj-all p { max-width: 34em; }

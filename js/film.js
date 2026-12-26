@@ -8,45 +8,56 @@
   const F = RE.film = { sheets: [], pos: 0, target: 0, ready: false };
 
   F.pick = () => innerWidth / innerHeight < .92 || RE.filmWide === false ? 'p' : 'l';
-  F.load = n => F.sheets[n]?.p || (F.sheets[n] = (() => { const im = new Image(), o = { im, ok: false }; im.decoding = 'async'; o.p = new Promise(r => { im.onload = () => { (im.decode && n < 3 ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { o.ok = F.fresh = true; r(o); }); }; im.onerror = () => r(o); }); im.src = `assets/film/${F.set}-${pad(n)}.webp`; return o; })()).p;
 
-  /* decode the neighbouring sheets just before they are needed, so phones never hold them all in memory */
-  let was = -1;
-  F.draw = (ctx, w, h, pos) => {
-    const sh = Math.floor(pos / 6); if (sh !== was) { was = sh; [sh + 1, sh - 1].forEach(i => { const q = F.sheets[i]; if (q?.ok) q.im.decode?.().catch(() => {}); }); }
-    const a = Math.floor(pos), t = pos - a, has = k => k >= 0 && k < N && F.sheets[Math.floor(k / 6)]?.ok, near = k => { for (let d = 0; d < N; d++) { if (has(k - d)) return k - d; if (has(k + d)) return k + d; } return -1; };
-    const put = (k, al) => { if (k < 0) return; const im = F.sheets[Math.floor(k / 6)].im, fw = im.naturalWidth / 3, fh = im.naturalHeight / 2, s = Math.max(w / fw, h / fh), sw = w / s, sh = h / s; ctx.globalAlpha = al; ctx.drawImage(im, (k % 3) * fw + (fw - sw) / 2, Math.floor((k % 6) / 3) * fh + (fh - sh) / 2, sw, sh, 0, 0, w, h); };
-    const A = near(a), B = near(Math.min(N - 1, a + 1)); put(A, 1); if (t > .02 && B !== A) put(B, t); ctx.globalAlpha = 1;
+  /* Sheets arrive as closed packets. The few the scroll is about to need are unpacked away from the main thread and let go
+     again once they are well behind, so the film never stops the finger and never fills the memory of a phone.
+     A browser that cannot do that draws straight from the picture. */
+  const off = typeof createImageBitmap === 'function' && typeof fetch === 'function', roomy = (navigator.deviceMemory || 4) > 3; F.ver = 0; let at = -1, dir = 1;
+  const picture = (o, url) => new Promise(r => { const im = new Image(); im.decoding = 'async'; im.onload = () => { o.im = im; F.ver++; r(); }; im.onerror = () => r(); im.src = url; });
+  F.load = n => { let o = F.sheets[n]; if (!o) { const url = `assets/film/${F.set}-${pad(n)}.webp`; o = F.sheets[n] = { url }; o.p = off ? fetch(url).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { o.blob = b; F.ver++; }).catch(() => picture(o, url)) : picture(o, url); } return o.p; };
+  const unpack = n => { const o = F.sheets[n]; if (!o?.blob || o.im) return; return o.busy ||= createImageBitmap(o.blob).then(b => { o.busy = null; if (F.sheets[n] !== o || at < 0) return b.close(); o.im = b; F.ver++; }, () => { o.blob = null; return picture(o, o.url); }); };
+  const pack = n => { const o = F.sheets[n]; if (o?.blob && o.im) { o.im.close(); o.im = null; } };
+  const hold = sh => { if (sh !== at) { dir = sh < at ? -1 : 1; at = sh; } const L = [sh, sh + dir, sh - dir]; if (roomy) L.push(sh + 2 * dir); L.forEach(unpack); if (F.sheets[sh]?.im) F.sheets.forEach((o, i) => { if (!L.includes(i)) pack(i); }); };
+  /* nothing of the film is near the screen: keep only the packets */
+  const by = {}; F.near = (who, v, pos) => { by[who] = v; if (v) hold(Math.floor(pos / 6)); else if (!Object.values(by).some(Boolean)) { F.sheets.forEach((o, i) => pack(i)); at = -1; } };
+
+  F.draw = (ctx, w, h, pos, reach = N) => {
+    hold(Math.floor(pos / 6));
+    const a = Math.floor(pos), t = pos - a, has = k => k >= 0 && k < N && F.sheets[Math.floor(k / 6)]?.im, near = k => { for (let d = 0; d < reach; d++) { if (has(k - d)) return k - d; if (has(k + d)) return k + d; } return -1; };
+    const put = (k, al) => { const im = F.sheets[Math.floor(k / 6)].im, fw = (im.naturalWidth || im.width) / 3, fh = (im.naturalHeight || im.height) / 2, s = Math.max(w / fw, h / fh), sw = w / s, sh = h / s; ctx.globalAlpha = al; ctx.drawImage(im, (k % 3) * fw + (fw - sw) / 2, Math.floor((k % 6) / 3) * fh + (fh - sh) / 2, sw, sh, 0, 0, w, h); };
+    const A = near(a), B = near(Math.min(N - 1, a + 1)); if (A < 0) return; put(A, 1); if (t > .02 && B !== A && B >= 0) put(B, t); ctx.globalAlpha = 1;
   };
 
-  F.fit = c => { const d = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 1.5), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; } };
+  /* the size of the picture is noted when it changes. asking for it on every frame would make the browser lay the page out again */
+  const SZ = new Map(), eye = new ResizeObserver(L => L.forEach(e => { const d = Math.min(devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 1.5); SZ.set(e.target, [Math.round(Math.round(e.contentRect.width) * d), Math.round(Math.round(e.contentRect.height) * d)]); }));
+  F.fit = c => { const z = SZ.get(c); if (!z) { if (z === undefined) { SZ.set(c, null); eye.observe(c); } return null; } const [w, h] = z; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; } return false; };
 
   F.preload = async onp => {
-    F.set = F.pick(); const first = reduced ? [13] : [0, 1, 2]; let n = 0;
-    await Promise.all(first.map(i => F.load(i).then(() => onp(++n / first.length)))); F.ready = true;
-    (async () => { for (let i = 3; i < 14; i += 2) await Promise.all([F.load(i), i < 13 && F.load(i + 1)]); })();
+    F.set = F.pick(); const c0 = reduced ? 13 : Math.max(0, at), order = [...Array(14).keys()].sort((a, b) => Math.abs(a - c0) - Math.abs(b - c0) || b - a), first = order.splice(0, reduced ? 1 : 3); let n = 0; at = c0;
+    await Promise.all(first.map(i => F.load(i).then(() => unpack(i)).then(() => onp(++n / first.length)))); F.ready = true;
+    (async () => { while (order.length) await Promise.all(order.splice(0, 2).map(F.load)); })();
   };
 
   F.init = () => {
     const sec = $('#home'), c = $('#film'), ctx = c.getContext('2d', { alpha: false }), head = $('.film-head'), cap = $('.film-cap'), rail = $('.film-rail'), out = $('.datum output'), S = RE.filmStages;
     rail.innerHTML = S.map((s, i) => `<li><button type="button" data-i="${i}"><i></i><span>${s.k}</span></button></li>`).join('');
-    const lis = $$('li', rail); let cur = -1, prog = 0, intro = reduced ? INTRO : 0, seen = true, dirty = true;
-    const range = () => sec.offsetHeight - innerHeight;
+    const lis = $$('li', rail); let cur = -1, prog = 0, intro = reduced ? INTRO : 0, seen = true, dirty = true, ver = -1;
+    const range = () => sec.offsetHeight - innerHeight, read = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
     rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = S[+b.dataset.i], n = S[+b.dataset.i + 1]?.t ?? 1; RE.scrollTo(sec.offsetTop + range() * (s.t ? Math.min(.995, lerp(s.t, n, .55)) : 0), { d: 1.8 }); });
     if (reduced) { sec.style.height = '100svh'; }
-    const update = () => {
-      prog = reduced ? 0 : clamp((scrollY - sec.offsetTop) / range()); F.target = reduced ? N - 1 : INTRO + prog * (N - 1 - INTRO);
+    const update = p => {
+      prog = reduced ? 0 : p; F.target = reduced ? N - 1 : INTRO + prog * (N - 1 - INTRO);
       let k = 0; S.forEach((s, i) => { if (prog >= s.t) k = i; const n = S[i + 1]?.t ?? 1; lis[i].style.setProperty('--p', clamp((prog - s.t) / (n - s.t))); });
       const h0 = 1 - RE.smooth(prog, .03, .1); head.style.opacity = h0; head.style.transform = `translateY(${(1 - h0) * -50}px)`; head.style.visibility = h0 < .02 ? 'hidden' : '';
-      if (k) { const a = S[k].t, b = S[k + 1]?.t ?? 1.2, q = Math.min(RE.smooth(prog, a, a + .035), 1 - RE.smooth(prog, b - .035, b)); cap.style.opacity = q; cap.style.transform = `translateY(${(1 - q) * 30}px)`; cap.style.pointerEvents = q > .6 && k === S.length - 1 ? 'auto' : ''; } else cap.style.opacity = 0;
+      if (k) { const a = S[k].t, b = S[k + 1]?.t ?? 1.2, q = Math.min(RE.smooth(prog, a, a + .035), 1 - RE.smooth(prog, b - .035, b)); cap.style.opacity = q; cap.style.visibility = q > .01 ? 'visible' : 'hidden'; cap.style.transform = `translateY(${(1 - q) * 30}px)`; cap.style.pointerEvents = q > .6 && k === S.length - 1 ? 'auto' : ''; } else { cap.style.opacity = 0; cap.style.visibility = 'hidden'; }
       if (k !== cur) { cur = k; lis.forEach((l, i) => l.classList.toggle('on', i === k)); if (k) { cap.firstElementChild.textContent = S[k].h; cap.children[1].textContent = S[k].p; cap.lastElementChild.hidden = k !== S.length - 1; } }
       const n = S[cur + 1], lv = n ? lerp(S[cur].lvl, n.lvl, clamp((prog - S[cur].t) / (n.t - S[cur].t))) : S[cur].lvl; out.textContent = lv < .005 ? '±0.00' : '+' + lv.toFixed(2) + ' m'; dirty = true;
     };
-    addEventListener('scroll', update, { passive: true }); update(); RE.watch(sec, v => { seen = v; if (v) dirty = true; });
-    let set = F.set; addEventListener('resize', () => { if (F.pick() !== set) { set = F.set = F.pick(); F.sheets = []; F.preload(() => { dirty = true; }); } dirty = true; update(); });
+    update(0); RE.follow(sec, read, update); RE.watch(sec, v => { seen = v; if (v) dirty = true; }); RE.watch(sec, v => F.near('home', v, F.pos), '1200px');
+    let set = F.set; addEventListener('resize', () => { if (F.pick() !== set) { set = F.pick(); F.sheets.forEach((o, i) => pack(i)); F.sheets = []; F.preload(() => { dirty = true; }); } dirty = true; });
     gsap.ticker.add((t, dt) => { if (RE.covered()) return;
-      if (!seen || document.hidden) return; if (F.fit(c)) dirty = true;
-      if (F.fresh) { F.fresh = false; dirty = true; }
+      if (!seen || document.hidden) return; const f = F.fit(c); if (f === null) return; if (f) dirty = true;
+      if (F.ver !== ver) { ver = F.ver; dirty = true; }
       if (prog > .01) intro = INTRO;
       if (intro < INTRO) { if (F.play) intro = Math.min(INTRO, intro + dt * .0062); if (F.pos !== intro) { F.pos = intro; dirty = true; } }
       else { const d = F.target - F.pos; if (Math.abs(d) > .003) { F.pos += d * Math.min(1, dt * .012); dirty = true; } }
@@ -56,8 +67,8 @@
 
   /* the same house at dusk returns behind the contact heading */
   F.dusk = () => {
-    const c = $('#dusk'), ctx = c.getContext('2d', { alpha: false }), box = $('.con-film'); let seen = false, was = -1; RE.watch(box, v => { seen = v; });
-    gsap.ticker.add(() => { if (!seen || !F.ready || RE.covered()) return; const r = box.getBoundingClientRect(), p = reduced ? 1 : clamp((innerHeight - r.top) / r.height), pos = lerp(57, 83, RE.smooth(p, .1, .86)); if (F.fit(c) || Math.abs(pos - was) > .01) { F.draw(ctx, c.width, c.height, pos); was = pos; } });
+    const c = $('#dusk'), ctx = c.getContext('2d', { alpha: false }), box = $('.con-film'); let seen = false, was = -1, ver = -1; RE.watch(box, v => { seen = v; }); RE.watch(box, v => F.near('dusk', v, 60), '1200px');
+    gsap.ticker.add(() => { if (!seen || !F.ready || RE.covered()) return; const r = box.getBoundingClientRect(), p = reduced ? 1 : clamp((innerHeight - r.top) / r.height), pos = lerp(57, 83, RE.smooth(p, .1, .86)); const f = F.fit(c); if (f || f === false && (ver !== F.ver || Math.abs(pos - was) > .01)) { F.draw(ctx, c.width, c.height, pos, 14); was = pos; ver = F.ver; } });
   };
 
   /* our story, with captions set in type rather than burned in */

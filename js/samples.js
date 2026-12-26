@@ -130,5 +130,5 @@
   };
 
   /* ---- strip on the home page -------------------------------------------- */
-  RE.initSamples = () => { const r = $('#smp-row'); if (!r) return; const order = ['FP08', 'ML09', 'FP04', 'DP02', 'ML02', 'FP09', 'ZL05', 'ML03', 'FP07', 'DP04', 'ML06', 'ML04', 'ZL04', 'FP05', 'ML05', 'DP01', 'ML07', 'FP10']; r.innerHTML = order.map(id => { const d = des(id); return `<button class="smp-c" type="button" role="listitem" data-open="tool-sample-${id}" data-cursor="Open"><span class="im"><img src="assets/samples/${id}.webp" alt="" loading="lazy" width="420" height="420">${RE.miniSection(id)}</span><b>${id}</b><span>${esc(d.name)}</span></button>`; }).join(''); };
+  RE.initSamples = () => { const r = $('#smp-row'); if (!r) return; const order = ['FP08', 'ML09', 'FP04', 'DP02', 'ML02', 'FP09', 'ZL05', 'ML03', 'FP07', 'DP04', 'ML06', 'ML04', 'ZL04', 'FP05', 'ML05', 'DP01', 'ML07', 'FP10']; r.innerHTML = order.map(id => { const d = des(id); return `<button class="smp-c" type="button" data-open="tool-sample-${id}" data-cursor="Open"><span class="im"><img src="assets/samples/${id}.webp" alt="" loading="lazy" width="420" height="420">${RE.miniSection(id)}</span><b>${id}</b><span>${esc(d.name)}</span></button>`; }).join(''); };
 })();

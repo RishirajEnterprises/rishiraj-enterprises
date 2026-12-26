@@ -18,11 +18,11 @@
   --display: 'Jost', 'Century Gothic', 'Futura', sans-serif;
   --text: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
   --mono: 'Martian Mono', ui-monospace, Menlo, monospace;
-  --gut: clamp(18px, 4.6vw, 72px);
+  --gut: max(clamp(18px, 4.6vw, 72px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --out: cubic-bezier(.16, 1, .3, 1); --inout: cubic-bezier(.76, 0, .24, 1);
   --vh: 1svh;
 }
-.g-marble { --bg: var(--marble); --fg: var(--ink); --mut: #5b5d61; --line: rgba(23, 24, 26, .18); --hot: #c94e00; --panel: #fbfaf8; }
+.g-marble { --bg: var(--marble); --fg: var(--ink); --mut: #5b5d61; --line: rgba(23, 24, 26, .18); --hot: #b64600; --panel: #fbfaf8; }
 .g-basalt { --bg: var(--basalt); --fg: #f1efeb; --mut: #a4a5a7; --line: rgba(241, 239, 235, .18); --hot: var(--orange); --panel: var(--basalt-2); }
 .g-orange { --bg: var(--orange); --fg: #17120e; --mut: #3d2008; --line: rgba(23, 18, 14, .32); --hot: #17120e; --panel: #ff7d24; }
 .g-blue { --bg: var(--blue); --fg: #eef6fd; --mut: #a9c6df; --line: rgba(190, 220, 245, .28); --hot: #ff9a55; --panel: #053a6a; }
@@ -108,7 +108,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .mark svg { width: clamp(118px, 13vw, 168px); overflow: visible; }
 .mark path { fill: currentColor; }
 .bar { display: flex; align-items: center; gap: 8px; }
-.pill { background: rgba(19, 20, 22, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 99px; color: #fff; }
+.pill { background: rgba(19, 20, 22, .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 99px; color: #fff; }
 .quick { display: none; }
 @media (min-width: 1080px) {
   .quick { display: flex; padding: 0 10px; height: 54px; align-items: center; }

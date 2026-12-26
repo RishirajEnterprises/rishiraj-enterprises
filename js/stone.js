@@ -86,5 +86,5 @@
     gsap.ticker.add(() => { if (seen && dirty && tiles.length && !RE.covered()) dirty = paint(performance.now()); });
   }
 
-  RE.initStone = () => { polish(); floor(); $('.mats-row').innerHTML = RE.materials.map(m => `<button class="mat" type="button" role="listitem" data-open="material-${m.id}" data-cursor="Open"><span class="im"><img src="${img('sw_' + m.id)}" alt="${esc(m.name)}, ${m.kind.toLowerCase()} sample" loading="lazy" width="600" height="600"></span><span><h4>${esc(m.name)}</h4><span>${esc(m.kind)}, ${esc(m.from)}</span></span></button>`).join(''); };
+  RE.initStone = () => { polish(); floor(); $('.mats-row').innerHTML = RE.materials.map(m => `<button class="mat" type="button" data-open="material-${m.id}" data-cursor="Open"><span class="im"><img src="${img('sw_' + m.id)}" alt="${esc(m.name)}, ${m.kind.toLowerCase()} sample" loading="lazy" width="600" height="600"></span><span><h4>${esc(m.name)}</h4><span>${esc(m.kind)}, ${esc(m.from)}</span></span></button>`).join(''); };
 })();

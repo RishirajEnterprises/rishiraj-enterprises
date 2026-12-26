@@ -1,5 +1,5 @@
 /* Stand-alone pages: the same design as the pages that open on the home page */
-body.pg { background: var(--basalt); } .pg main { display: block; } .pg #top .quick a.on { color: #ff9a55; opacity: 1; }
+body.pg { background: var(--basalt); } .pg .sh-hero::before { content: ''; position: absolute; inset: 0 0 auto; height: 170px; z-index: 1; background: linear-gradient(180deg, rgba(10, 10, 11, .66), rgba(10, 10, 11, 0)); pointer-events: none; } .pg main { display: block; } .pg #top .quick a.on { color: #ff9a55; opacity: 1; }
 .pg-prog { position: fixed; z-index: 61; left: 0; right: 0; top: 0; height: 3px; background: var(--orange); transform: scaleX(var(--p, 0)); transform-origin: 0; }
 .crumbs { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .95rem; font-weight: 520; color: inherit; } .crumbs a { padding: 6px 0; opacity: .85; } .crumbs a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; } .crumbs a::after { content: '/'; margin-left: 10px; opacity: .6; display: inline-block; text-decoration: none; }
 .pg-head { padding: clamp(120px, 15vw, 210px) 0 clamp(40px, 5vw, 84px); } .pg-head .wrap { display: grid; gap: 20px; } .pg-head .lead { max-width: 38em; }
@@ -15,3 +15,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend { font-weigh
 
 /* a material on its own page: clear the header on a computer */
 @media (min-width: 900px) { .pg .mat-hero > div { padding-top: 104px; } }
+
+/* one page melts into the next, with the header standing still, instead of blinking */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .pg #top { view-transition-name: top; }
+  ::view-transition-old(root) { animation: pg-out .16s ease-in both; } ::view-transition-new(root) { animation: pg-in .36s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes pg-out { to { opacity: 0; } } @keyframes pg-in { from { opacity: 0; transform: translateY(12px); } }

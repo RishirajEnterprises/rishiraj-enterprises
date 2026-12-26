@@ -23,7 +23,7 @@ RE.site = {
   social: { instagram: '', linkedin: '', facebook: '' }
 };
 /* pictures that also exist as name_p.webp, an upright crop for phones */
-RE.upright = ['terminal', 'spa', 'spa2', 'foodcourt', 'lobby', 'villa', 'clubhouse', 'duplex', 'raw', 'library', 'nursing', 'campus', 'site', 'model', 'stair', 'office', 'slab_pol', 'slab_raw'];
+RE.upright = ['terminal', 'spa', 'spa2', 'foodcourt', 'lobby', 'villa', 'clubhouse', 'duplex', 'raw', 'library', 'nursing', 'campus', 'site', 'model', 'stair', 'office', 'slab_pol', 'slab_raw', 'arches', 'taj', 'hyatt', 'radisson', 'prakriti'];
 RE.years = () => new Date().getFullYear() - RE.site.since;
 
 RE.stats = [

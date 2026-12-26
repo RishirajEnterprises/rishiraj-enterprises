@@ -20,5 +20,7 @@
     if (deep) { if (RE.route(deep)) { enter(); RE.boot(); } else { const e = document.getElementById(deep), tidy = () => { if (RE.clean) try { history.replaceState(null, '', '/' + location.search); } catch { } }; if (e && deep !== 'home') { enter(); setTimeout(() => { RE.jump(e); tidy(); }, 60); } else tidy(); } }
   });
   Promise.all([film, built]).then(() => setTimeout(enter, reduced || back ? 0 : Math.max(0, 1900 - performance.now()))); setTimeout(enter, 9000);
+  /* when everything has settled, and only on a good connection, the 3D library is fetched quietly so the house and the sample studio open without a wait */
+  const net = navigator.connection; if (!net?.saveData && (!net?.effectiveType || net.effectiveType === '4g')) addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (window.THREE) return; const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = 'js/vendor/three.min.js'; document.head.append(l); }), 5000));
   console.log('%cRishiraj Enterprises', 'font:300 26px Jost;color:#ff6a06'); console.log('We draw our code with the same care as our plans. Try the Konami code, or tap the wordmark three times.');
 })();

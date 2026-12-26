@@ -68,6 +68,11 @@
   .smp-t .h-l { max-width: 6.6em; } .smp-t .lead { max-width: 24em; } .ss-tabs { flex-wrap: wrap; gap: 0 18px; }
   .ss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 34vw); } .ss-stage { position: sticky; top: 0; height: 100vh; } .ss-ui { padding: 110px clamp(26px, 2.6vw, 48px) 90px; --gut: clamp(26px, 2.6vw, 48px); } .ss-top { bottom: 30px; left: 34px; } .ss-zoom { bottom: 30px; right: 26px; } .ss-hint { bottom: 94px; padding: 0 34px; text-align: left; } .ss-des { flex-wrap: wrap; overflow: visible; } .ss-des button { flex: 0 0 calc((100% - 20px) / 3); } .ss-name h2 { font-size: clamp(2rem, 2.9vw, 3rem); }
 }
+/* a phone held sideways: the sample on the left, its choices on the right */
+@media (min-width: 640px) and (max-width: 999px) and (max-height: 520px) {
+  .ss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 46vw); } .ss-ui { padding: 84px 20px 60px; --gut: 20px; }
+  .ss-stage, .ss.free .ss-stage { position: sticky; top: 0; height: 100svh; min-height: 0; transform: none; visibility: visible; }
+}
 /* the approval sheet, shown like a page on a table */
 .ss-paper { position: absolute; inset: 0; overflow: auto; padding: 88px 16px 120px; display: grid; justify-items: center; align-content: start; } .ss-paper img { width: min(100%, 860px); height: auto; box-shadow: 0 20px 70px rgba(0, 0, 0, .5); background: #fff; } #lightbox .ss-save { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(22px, env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; justify-content: center; } #lightbox .ss-save .btn-line { --fg: #fff; --bg: #131416; color: #fff; background: rgba(19, 20, 22, .8); }
 
