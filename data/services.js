@@ -9,7 +9,7 @@ RE.services = [
   stepsTitle: 'Eight steps from drawing to polish',
   steps: [['Drawing and BOQ review', 'Quantities, edge details and interfaces checked against the approved drawing.'], ['Stone and shade approval', 'Slabs selected in daylight; range of shade and vein agreed with you.'], ['Template and measurement', 'Stairs, curves and counters templated at full size.'], ['Cutting and edge preparation', 'Wet-cut to size, edges profiled, pieces numbered.'], ['Substrate and setting-out', 'Level survey, screed correction, centre lines and gridlines marked.'], ['Laying and alignment', 'Correct adhesive or bedding, levelling clips, joints checked as we go.'], ['Jointing and finishing', 'Filling, grinding, honing and polishing through the grits.'], ['Protection and handover', 'Sealed, covered, then uncovered for a joint inspection.']],
   groups: [{ t: 'Before installation', items: ['Approved stone sample', 'Thickness, size and finish', 'Shade and vein matching', 'Substrate and level readiness', 'Approved layout and setting-out'] }, { t: 'During installation', items: ['Correct adhesive or bedding system', 'Line, level and pattern', 'Joint consistency', 'Edge and corner workmanship', 'Cut-outs and interfaces'] }, { t: 'After installation', items: ['Hollowness checks where specified', 'Joint filling and cleaning', 'Grinding and polishing quality', 'Surface protection', 'Snag closure and sign-off'] }],
-  materials: ['makrana', 'statuario', 'nero', 'jaisalmer', 'kota', 'galaxy'], projects: ['sanganeria', 'lgbi', 'riverside', 'prakriti', 'taj', 'radisson'],
+  materials: ['makrana', 'statuario', 'nero', 'jaisalmer', 'kota', 'galaxy'], projects: ['sanganeria', 'lgbi', 'arohan', 'shakti', 'riverside', 'prakriti', 'taj', 'radisson'],
   faq: [['Do you supply the stone?', 'Either way. We can procure to an approved sample, or install stone you have already bought and inspected with us.'], ['Can an old marble floor be saved?', 'Usually. We test for hollowness, replace broken pieces from the closest matching batch, then re-grind and re-polish the whole field so repairs disappear.'], ['How soon can we walk on it?', 'Light foot traffic after 24 to 48 hours; full traffic once jointing and polishing are finished and protection comes off.']] },
 
 { id: 'wood', name: 'Woodwork, Carpentry & Joinery', short: 'Doors, panelling, screens and fixed furniture', img: 'library', gallery: ['library', 'library2', 'profile_wood', 'lobby'],
@@ -20,7 +20,7 @@ RE.services = [
   stepsTitle: 'From measure to final adjustment',
   steps: [['Site measure', 'Openings measured at three points, walls checked for plumb.'], ['Shop drawing', 'Elevations, sections, hardware and grain direction.'], ['Material approval', 'Board, timber, veneer and finish samples signed off.'], ['Cut list and planning', 'Sheets nested to reduce waste and keep veneer sequence.'], ['Fabrication', 'Cut, edge-banded, assembled and squared.'], ['Trial fit and inspection', 'Assembled once in the workshop, defects marked and fixed.'], ['Site installation', 'Fixed level and plumb, scribed to walls that are neither.'], ['Adjustment and handover', 'Hinges tuned, drawers aligned, finish touched up.']],
   groups: [{ t: 'Material and design', items: ['Approved material and make', 'Board and timber specification', 'Veneer or laminate sample', 'Hardware schedule', 'Shop drawing approval'] }, { t: 'Fabrication', items: ['Cutting dimensions', 'Squareness and assembly', 'Edge banding and joints', 'Surface preparation', 'Finish consistency'] }, { t: 'Installation', items: ['Level and plumb', 'Door and shutter gaps', 'Hardware operation', 'Panel alignment', 'Final finish and snag closure'] }],
-  materials: ['teak', 'walnut', 'bamboo', 'brass'], projects: ['apex', 'shakti', 'spa'],
+  materials: ['teak', 'walnut', 'bamboo', 'brass'], projects: ['apex', 'sanganeria', 'spa'],
   faq: [['Solid wood or board?', 'Both, where each is right. Solid timber for frames, edges and anything handled; stable engineered board with veneer for wide panels in a humid climate.'], ['Will doors swell in the monsoon?', 'Timber is acclimatised, all six faces are sealed, and gaps are set for the wet months rather than the dry ones.']] },
 
 { id: 'turnkey', name: 'Turnkey Construction', short: 'One contract from foundation to fit-out', img: 'clubhouse', gallery: ['clubhouse', 'site', 'villa', 'duplex'],
@@ -31,7 +31,7 @@ RE.services = [
   stepsTitle: 'A controlled sequence from award to completion',
   steps: [['Contract award', 'Terms, scope and commercial rules agreed.'], ['Kick-off and scope freeze', 'Everyone leaves with the same drawing set.'], ['Planning and mobilisation', 'Programme, manpower, site office, stores.'], ['Procurement and approvals', 'Samples, submittals, orders, delivery slots.'], ['Execution and monitoring', 'Trade by trade, floor by floor, reported daily.'], ['QA/QC and safety', 'Inspection gates and safety observations closed.'], ['Snagging and handover', 'Joint inspection, documents, keys.']],
   groups: [{ t: 'Project controls', items: ['Scope and programme', 'Resources and procurement', 'Quality and safety', 'Cost and measurement', 'Progress reporting'] }, { t: 'What you receive', items: ['Daily progress report', 'Weekly review', 'Client portal access', 'Variation register', 'Close-out file'] }, { t: 'Who you deal with', items: ['One project head', 'Project manager on site', 'Quantity and billing lead', 'QA/QC and safety officer', 'Escalation in four levels'] }],
-  materials: ['kota', 'jaisalmer', 'teak'], projects: ['arohan', 'onyx', 'shakti'],
+  materials: ['kota', 'jaisalmer', 'teak'], projects: ['spa', 'onyx', 'nagaon'],
   faq: [['Can we appoint our own architect?', 'Yes. We work to your architect\u2019s drawings and add shop drawings, coordination and value engineering.'], ['How are payments structured?', 'Running account bills against jointly measured quantities, or milestones agreed at the start.']] },
 
 { id: 'fitout', name: 'Interior Fit-Out & Allied Works', short: 'Floors, ceilings, partitions, finishes and interfaces', img: 'foodcourt', gallery: ['foodcourt', 'foodcourt2', 'nursing', 'terminal2'],
@@ -42,7 +42,7 @@ RE.services = [
   stepsTitle: 'Daily site delivery',
   steps: [['Site handover', 'Condition recorded, benchmark levels confirmed.'], ['Permit and induction', 'Everyone briefed, high-risk work permitted.'], ['Material receipt', 'Inspected, tagged, stored by zone.'], ['Setting-out', 'Lines and levels approved before fixing.'], ['Trade execution', 'Sequenced so finished work is never walked on.'], ['Inspection and correction', 'Checked the same day, corrected the same day.'], ['Area protection', 'Covered, signed, access closed.'], ['Handover', 'Zone accepted and logged.']],
   groups: [{ t: 'Floors', items: ['Stone and tile', 'Engineered wood', 'Vinyl and carpet', 'Thresholds and trims'] }, { t: 'Walls and ceilings', items: ['Gypsum and grid ceilings', 'Drywall partitions', 'Acoustic panels', 'Paint, texture and cladding'] }, { t: 'Daily controls', items: ['Labour deployment', 'Material availability', 'Drawing status', 'Access and safety', 'Next-day plan'] }],
-  materials: ['statuario', 'teak', 'brass'], projects: ['southcity', 'lgbi', 'nagaon', 'taj', 'hyatt', 'radisson'],
+  materials: ['statuario', 'teak', 'brass'], projects: ['southcity', 'lgbi', 'spa', 'nagaon', 'taj', 'hyatt', 'radisson'],
   faq: [['Can you work at night?', 'Yes. Malls, terminals and hospitals usually need it, and supervision, lighting and safety cover are planned for it.']] },
 
 { id: 'architecture', name: 'Architecture', short: 'Concept, structure and statutory drawings', img: 'villa', gallery: ['villa', 'model', 'campus', 'villa2'],
@@ -53,7 +53,7 @@ RE.services = [
   stepsTitle: 'Drawing and technical coordination',
   steps: [['Client brief and scope', 'What it is for, and what it must never be.'], ['Drawing review', 'Existing drawings tested for gaps and clashes.'], ['Site survey', 'Levels, soil, access, trees, neighbours.'], ['Design clarification', 'Questions raised as RFIs, answered in writing.'], ['Shop drawing and detail', 'Full-size junctions where materials meet.'], ['Sample and mock-up', 'A real corner, built and judged.'], ['Approval and release', 'Issued for construction, revision controlled.']],
   groups: [{ t: 'Registers we maintain', items: ['Drawing register', 'RFI log', 'Material submittals', 'Shop drawings', 'Interface and constraint log'] }, { t: 'Climate response', items: ['Orientation and shade', 'Cross-ventilation', 'Roof drainage', 'Rainwater harvesting'] }, { t: 'Building types', items: ['Villas and duplexes', 'Clubhouses and resorts', 'Offices and campuses', 'Healthcare'] }],
-  materials: ['jaisalmer', 'kota', 'bamboo'], projects: ['onyx', 'greenleaf', 'arohan'],
+  materials: ['jaisalmer', 'kota', 'bamboo'], projects: ['onyx', 'greenleaf'],
   faq: [['Do you design without building?', 'Yes. Architecture can be engaged on its own, and the drawings are yours to tender.']] },
 
 { id: 'interiors', name: 'Interior Design', short: 'Plans, palettes and lighting for daily use', img: 'duplex', gallery: ['duplex', 'duplex2', 'library', 'profile_lobby'],
@@ -64,7 +64,7 @@ RE.services = [
   stepsTitle: 'How an interior takes shape',
   steps: [['Listen', 'Habits, storage, guests, pets, prayer, noise.'], ['Plan', 'Two or three layouts tested against how you live or trade.'], ['Palette', 'Real samples in your light, not on a screen.'], ['Visualise', 'Rooms you can stand in before they exist.'], ['Detail', 'Every joint, handle and switch located.'], ['Install', 'The designer stays until the last cushion.']],
   groups: [{ t: 'Homes', items: ['Living and dining', 'Kitchens', 'Bedrooms and wardrobes', 'Bathrooms', 'Prayer rooms'] }, { t: 'Hospitality', items: ['Lobbies', 'Restaurants', 'Spas', 'Guest rooms'] }, { t: 'Workplaces', items: ['Open studios', 'Meeting rooms', 'Reception', 'Breakout and pantry'] }],
-  materials: ['walnut', 'statuario', 'brass', 'travertine'], projects: ['shakti', 'riverside', 'spa'],
+  materials: ['walnut', 'statuario', 'brass', 'travertine'], projects: ['riverside', 'spa'],
   faq: [['Can you work with furniture we already own?', 'Gladly. We measure it, plan around it and re-polish or re-upholster what deserves another twenty years.']] },
 
 { id: 'management', name: 'Project Management', short: 'Programme, procurement, cost and reporting', img: 'office', gallery: ['office', 'site', 'terminal'],
@@ -86,7 +86,7 @@ RE.services = [
   stepsTitle: 'Getting the base right',
   steps: [['Survey', 'Laser levels taken on a one-metre grid.'], ['Break out', 'Loose and hollow areas removed, not covered.'], ['Services', 'Chases and sleeves closed and photographed.'], ['Waterproof', 'Membrane, upstand, flood test.'], ['Screed', 'Laid to level or fall, cured by the calendar.'], ['Release', 'Signed over to the finishing trade.']],
   groups: [{ t: 'Hand tools', items: ['Chalk line', 'Measuring tapes and squares', 'Grouting tools and trowels'] }, { t: 'Electrical tools', items: ['Tile cutter and wet saw', 'Circular saw and drills', 'Grinder and polisher', 'Sander, mixer, screw gun'] }, { t: 'Measuring tools', items: ['Laser distance meter', 'Laser and spirit level', 'Straight edge and tile leveller', 'Ceiling alignment tools'] }],
-  materials: ['kota', 'jaisalmer'], projects: ['arohan', 'nagaon'],
+  materials: ['kota', 'jaisalmer'], projects: ['southcity', 'taj', 'radisson'],
   faq: [['Can you repair a leaking terrace?', 'Yes. We trace the source first, open the junction, re-detail the upstand and flood-test before any tile goes back.']] },
 
 { id: 'renovation', name: 'Renovation & Retrofit', short: 'Structural upgrades and refits with doors open', img: 'raw', gallery: ['raw', 'duplex', 'lobby', 'nursing'],
@@ -97,7 +97,7 @@ RE.services = [
   stepsTitle: 'Working on a building in use',
   steps: [['Audit', 'Drawings, structure, services, finishes.'], ['Phase', 'Zones, hours, access and noise agreed with operations.'], ['Protect', 'Hoardings, negative air, clean routes.'], ['Strengthen', 'Structure first, always.'], ['Refit', 'Prefabricated where possible to shorten the closure.'], ['Return', 'Zone cleaned, tested and back in use.']],
   groups: [{ t: 'We often keep', items: ['Terrazzo and old marble', 'Teak doors and frames', 'Brass hardware', 'Mosaic borders'] }, { t: 'We usually replace', items: ['Wiring and panels', 'Hidden plumbing', 'Failed waterproofing', 'Hollow plaster'] }, { t: 'You will always get', items: ['A findings report', 'A phasing plan', 'Weekly look-ahead', 'One contact on site'] }],
-  materials: ['makrana', 'teak', 'kota'], projects: ['riverside', 'nagaon', 'shakti'],
+  materials: ['makrana', 'teak', 'kota'], projects: ['riverside', 'nagaon'],
   faq: [['Is it cheaper to rebuild?', 'Sometimes. The audit answers that honestly, with both numbers side by side.']] },
 
 { id: 'sustainability', name: 'Sustainability Consulting', short: 'Cooler, drier, cheaper to run', img: 'campus', gallery: ['campus', 'spa', 'terminal'],
@@ -108,6 +108,6 @@ RE.services = [
   stepsTitle: 'Where the savings come from',
   steps: [['Orient', 'Turn the long face away from the western sun.'], ['Shade', 'Overhangs and screens sized for the solstice.'], ['Ventilate', 'Openings that work when it is raining.'], ['Harvest', 'Roof area turned into stored water.'], ['Equip', 'Only then: efficient cooling and solar.']],
   groups: [{ t: 'Planning', items: ['Reduce rework and wastage', 'Prefer approved local materials', 'Avoid double handling'] }, { t: 'During construction', items: ['Segregate stone, wood, metal and packaging', 'Dust extraction or wet cutting', 'Ventilation and housekeeping'] }, { t: 'Close-out', items: ['Debris to approved channels', 'Finishes protected', 'Waste removal recorded'] }],
-  materials: ['bamboo', 'kota', 'jaisalmer'], projects: ['greenleaf', 'zenith', 'arohan'],
+  materials: ['bamboo', 'kota', 'jaisalmer'], projects: ['greenleaf', 'zenith'],
   faq: [['Does it cost more?', 'Orientation and shade are free at sketch stage. Equipment has a payback period, and we show it before you decide.']] }
 ];

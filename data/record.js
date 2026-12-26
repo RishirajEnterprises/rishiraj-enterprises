@@ -8,7 +8,7 @@ RE.record = [
   { n: 'Royal Global University, new auditorium', at: 'Guwahati', w: 'Granite and tile', a: 55000, by: 'Gyan Sagar Foundation', now: 1 },
   { n: 'Naga Hospital, exterior works', at: 'Kohima', w: 'Turnkey fit-out', a: 9500 },
   { n: 'Nagaon Nursing & Maternity Home, accommodation', at: 'Nagaon', w: 'Turnkey fit-out', a: 9500, now: 1 },
-  { n: 'Nagaon Nursing & Maternity Home, rooms and reception', at: 'Nagaon', w: 'Turnkey fit-out', id: 'project-nagaon' },
+  { n: 'Nagaon Nursing & Maternity Home, rooms and reception', at: 'Nagaon', w: 'Turnkey fit-out', a: 4500, id: 'project-nagaon' },
   { n: 'AIIMS, anatomy museum', at: 'Guwahati', w: 'Turnkey fit-out', a: 1634, by: 'Ministry of Health and Family Welfare', now: 1 },
   { n: 'AIIMS, genetics research laboratory', at: 'Guwahati', w: 'Turnkey fit-out', a: 1212, by: 'Ministry of Health and Family Welfare', now: 1 }] },
 { t: 'Hotels, spas and dining', rows: [
@@ -39,11 +39,11 @@ RE.record = [
   { n: 'Auspire Nivam, apartments', at: 'Guwahati', w: 'Granite and tile', a: 129000, by: 'Nirmaan and Auspire Developers', now: 1 },
   { n: 'Prakriti Bungalow, Kharguli Hills', at: 'Guwahati', w: 'Marble, tile and fit-out', a: 100000, id: 'project-prakriti' },
   { n: 'Prozone Palms, clubhouse and external areas', at: 'Coimbatore', w: 'Turnkey fit-out', a: 45000, by: 'Alliance Mall Developers' },
-  { n: 'Sanganeria Niwas, duplex', at: 'Guwahati', w: 'Marble, tile and furniture', a: 35000, id: 'project-sanganeria' },
-  { n: 'Arohan Clubhouse, Shubham Infinity', at: 'Guwahati', w: 'Marble and tile', by: 'B.K. Planners and Subham Group', id: 'project-arohan', now: 1 },
+  { n: 'Sanganeria Nivas, duplex', at: 'Guwahati', w: 'Marble, tile and furniture', a: 35000, id: 'project-sanganeria' },
+  { n: 'Aarohan Clubhouse, Shubham Infinity', at: 'Guwahati', w: 'Marble and tile', a: 20000, by: 'B.K. Planners and Subham Group', id: 'project-arohan', now: 1 },
   { n: 'Auspire Nivam, clubhouse', at: 'Guwahati', w: 'Granite and tile', a: 10000, by: 'Nirmaan and Auspire Developers', now: 1 },
   { n: 'Prozone Palms, sample flat', at: 'Coimbatore', w: 'Turnkey fit-out', a: 3500, by: 'Alliance Mall Developers' },
-  { n: 'Residential duplex, Shakti Steel', at: 'Jorhat', w: 'Marble and tile', id: 'project-shakti' }] }
+  { n: 'Residential duplex, Shakti Steel', at: 'Jorhat', w: 'Marble and tile', a: 5200, id: 'project-shakti' }] }
 ];
 /* private homes: how many in each city, and how many of all of them are still under way */
 RE.homes = { Dergaon: 1, Dimapur: 1, Guwahati: 23, Jorhat: 2, Kohima: 1, Kolkata: 3, Mumbai: 2, Sonari: 1, Tura: 1 };
