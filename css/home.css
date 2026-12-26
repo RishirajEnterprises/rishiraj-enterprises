@@ -90,10 +90,11 @@
 .panel { position: sticky; top: 0; height: 100svh; overflow: hidden; display: block; width: 100%; color: #fff; background: #131416; }
 .panel img { position: absolute; inset: 0; width: 100%; height: 112%; max-width: none; object-fit: cover; will-change: transform; }
 .panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 8, 9, .84), rgba(8, 8, 9, .1) 56%, rgba(8, 8, 9, .3)); }
+@media (min-width: 700px) { .panel::after { background: linear-gradient(90deg, rgba(8, 8, 9, .5), rgba(8, 8, 9, 0) 62%), linear-gradient(0deg, rgba(8, 8, 9, .84), rgba(8, 8, 9, .1) 56%, rgba(8, 8, 9, .3)); } }
 .panel-t { position: absolute; z-index: 2; inset: auto 0 0; padding: 0 var(--gut) max(34px, calc(env(safe-area-inset-bottom, 0px) + 26px)); display: grid; gap: 14px; text-align: left; }
 .panel-t h3 { font-size: clamp(2.5rem, 8vw, 7.4rem); font-weight: 250; letter-spacing: -.045em; line-height: .95; max-width: 10em; }
 .panel-t p { max-width: 34em; font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
-.panel-n { position: absolute; z-index: 2; right: var(--gut); top: 50%; font: 300 1.1rem var(--display); }
+.panel-n { position: absolute; z-index: 2; right: var(--gut); top: 50%; padding: 7px 13px; border-radius: 99px; background: rgba(19, 20, 22, .62); font: 350 1rem/1.2 var(--display); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 550; } .meta span + span::before { content: ''; display: inline-block; width: 6px; height: 6px; border: 1.3px solid; transform: rotate(45deg) translate(-5px, 2px); margin-right: 14px; opacity: .8; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { text-align: center; min-height: 46px; padding: 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 1.3px var(--line); font-weight: 520; transition: background .3s, color .3s, box-shadow .3s; }
