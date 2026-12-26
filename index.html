@@ -18,11 +18,11 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/studio.css">
-<link rel="stylesheet" href="css/sheet.css">
-<link rel="stylesheet" href="css/tools.css">
+<link rel="stylesheet" href="css/base.css?v=dec2dcec">
+<link rel="stylesheet" href="css/home.css?v=ac879fcf">
+<link rel="stylesheet" href="css/studio.css?v=39a1d225">
+<link rel="stylesheet" href="css/sheet.css?v=b19b86e3">
+<link rel="stylesheet" href="css/tools.css?v=c01a8b05">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Rishiraj Enterprises","url":"https://rishiraj.co.in/","image":"https://rishiraj.co.in/assets/img/share.jpg","foundingDate":"1985","telephone":["+917890495650","+919101792945"],"email":"info@rishiraj.co.in","description":"Architecture, interior design, marble, joinery and turnkey construction, based in Guwahati and working across India.","address":{"@type":"PostalAddress","addressLocality":"Guwahati","addressRegion":"Assam","addressCountry":"IN"},"areaServed":["Guwahati","Assam","India"],"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"18:30"}}
 </script>
@@ -134,7 +134,7 @@
         <div class="duo"><label for="tile-j">Joint <output></output></label><input id="tile-j" type="range" min="1" max="6" step="1" value="2"></div>
         <div class="room"><label for="room-l">Room length, ft<input id="room-l" type="number" inputmode="decimal" min="4" max="400" value="20"></label><label for="room-w">Room width, ft<input id="room-w" type="number" inputmode="decimal" min="4" max="400" value="16"></label></div>
         <p class="tally" aria-live="polite"></p>
-        <div class="acts"><button class="btn btn-hot" type="button" id="floor-use">Send this floor to us</button><button class="btn btn-line" type="button" id="floor-mix">Surprise me</button></div>
+        <div class="acts"><button class="btn btn-hot" type="button" id="floor-share"><span>Share picture</span></button><button class="btn btn-line" type="button" id="floor-use">Send this floor to us</button><button class="btn btn-line" type="button" id="floor-mix">Surprise me</button></div>
       </form>
     </div>
   </div>
@@ -169,18 +169,23 @@
   </div>
 </section>
 
-<!-- BLUEPRINT -->
+<!-- FLOOR PLANS -->
 <section id="blueprint" class="g-blue band bpx">
   <div class="wrap">
-    <div class="head"><h2 class="h-l" data-split>Behind every elevation is a plan like this</h2><p class="lead rise">Every project starts life as a line drawing: walls, openings and clearances worked out in plan before anything looks beautiful. Tap a room, switch the layers, or take a measurement.</p></div>
+    <div class="head"><h2 class="h-l" data-split>Behind every elevation is a plan like this</h2><p class="lead rise">A four-bedroom house, drawn the way our site teams receive it: column grid, wet areas, levels, marble and tile marked out. Tap a room, switch the layers, pinch to zoom, or take a measurement.</p></div>
     <div class="bpx-g">
-      <div class="bpx-stage"><svg id="plan" viewBox="0 0 1000 716" role="group" aria-label="Interactive floor plan of a two-bedroom home"></svg><p class="bpx-read" aria-live="polite"></p></div>
+      <div class="bpx-main">
+        <div class="seg bpx-tabs" role="group" aria-label="Sheets"></div>
+        <div class="bpx-paper"><div class="bpx-stage"><svg id="plan" viewBox="-360 -270 2000 2300" role="group" aria-label="Floor plans of a four-bedroom house"></svg></div><div class="bpx-strip"><p class="bpx-cap"></p><div class="bpx-zoom"><button type="button" data-z="1.7" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z=".59" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-z="0" class="fit" aria-label="Show the whole sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div></div>
+        <p class="bpx-read" aria-live="polite"></p>
+      </div>
       <div class="bpx-ui">
         <div class="layers" role="group" aria-label="Drawing layers"></div>
-        <button class="btn btn-line" type="button" id="bp-measure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21zM7 12l2 2m1-5 3 3m0-6 2 2"/></svg><span>Measure</span></button>
-        <div class="room-card"></div>
+        <div class="room-card" aria-live="polite"></div>
+        <div class="acts"><button class="btn btn-hot" type="button" id="bp-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6"/></svg><span>Share this sheet</span></button><button class="btn btn-line" type="button" id="bp-measure" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21zM7 12l2 2m1-5 3 3m0-6 2 2"/></svg><span>Measure</span></button></div>
       </div>
     </div>
+    <div class="bpx-list"></div>
   </div>
 </section>
 
@@ -242,7 +247,7 @@
 <!-- SITE CALCULATORS -->
 <section id="tools" class="g-blue band">
   <div class="wrap">
-    <div class="head"><h2 class="h-l" data-split>Site sums, done in seconds</h2><p class="lead rise">The calculators our own teams use for concrete, tile adhesive, grout and units. Free for anyone, no sign-up. Every answer goes straight to WhatsApp.</p></div>
+    <div class="head"><h2 class="h-l" data-split>Site sums, done in seconds</h2><p class="lead rise">The calculators our own teams use for concrete, tile adhesive, grout and units. Free for anyone, no sign-up. Every answer can be shared as a picture.</p></div>
     <div class="desk"></div>
   </div>
 </section>
@@ -290,30 +295,32 @@
 <div id="cur" aria-hidden="true"><i></i></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="data/logo.js"></script>
-<script src="data/site.js"></script>
-<script src="data/services.js"></script>
-<script src="data/projects.js"></script>
-<script src="data/materials.js"></script>
-<script src="data/handbook.js"></script>
-<script src="data/map.js"></script>
-<script src="data/tools.js"></script>
-<script src="data/profiles.js"></script>
-<script src="data/stones.js"></script>
-<script src="js/vendor/gsap.min.js"></script>
-<script src="js/vendor/lenis.min.js"></script>
-<script src="js/core.js"></script>
-<script src="js/film.js"></script>
-<script src="js/home.js"></script>
-<script src="js/stone.js"></script>
-<script src="js/plan.js"></script>
-<script src="js/works.js"></script>
-<script src="js/tools.js"></script>
-<script src="js/sample3d.js"></script>
-<script src="js/samples.js"></script>
-<script src="js/sheets.js"></script>
-<script src="js/contact.js"></script>
-<script src="js/explorer.js"></script>
-<script src="js/main.js"></script>
+<script src="data/logo.js?v=db376b36"></script>
+<script src="data/site.js?v=9da07612"></script>
+<script src="data/services.js?v=8265c2de"></script>
+<script src="data/projects.js?v=89b877c5"></script>
+<script src="data/materials.js?v=23459b44"></script>
+<script src="data/handbook.js?v=052f8fec"></script>
+<script src="data/map.js?v=0d1bd73f"></script>
+<script src="data/plan.js?v=c79d08b3"></script>
+<script src="data/tools.js?v=b6457ca0"></script>
+<script src="data/profiles.js?v=a2ee4c55"></script>
+<script src="data/stones.js?v=69e3e51a"></script>
+<script src="js/vendor/gsap.min.js?v=ff86cb55"></script>
+<script src="js/vendor/lenis.min.js?v=7d08d526"></script>
+<script src="js/core.js?v=5583a0e0"></script>
+<script src="js/film.js?v=01640cfb"></script>
+<script src="js/home.js?v=44339041"></script>
+<script src="js/stone.js?v=f8054b58"></script>
+<script src="js/share.js?v=af539e67"></script>
+<script src="js/plan.js?v=c4697db0"></script>
+<script src="js/works.js?v=f58493df"></script>
+<script src="js/tools.js?v=f4a03307"></script>
+<script src="js/sample3d.js?v=48f946f8"></script>
+<script src="js/samples.js?v=8ab90e5a"></script>
+<script src="js/sheets.js?v=c05e4ea7"></script>
+<script src="js/contact.js?v=19902f9a"></script>
+<script src="js/explorer.js?v=4f1ffed6"></script>
+<script src="js/main.js?v=ad18160a"></script>
 </body>
 </html>

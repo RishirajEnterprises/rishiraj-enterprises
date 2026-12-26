@@ -44,7 +44,7 @@ window.RE = window.RE || {};
 
   RE.scrollTo = (target, o = {}) => { const el = typeof target === 'string' ? $(target) : target; if (el == null) return; const y = typeof el === 'number' ? el : el.getBoundingClientRect().top + scrollY + (o.offset || 0); if (RE.lenis && !reduced) RE.lenis.scrollTo(y, { duration: o.d || 1.5, force: true, lock: false }); else scrollTo(0, y); };
 
-  RE.sections = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['studio', 'Stone studio'], ['samples', 'Window samples'], ['massing', 'Explore 3D'], ['blueprint', 'Blueprint'], ['projects', 'Projects'], ['handbook', 'Handbook'], ['control', 'Site control'], ['estimator', 'Planner'], ['tools', 'Site calculators'], ['reviews', 'Reviews'], ['faq', 'FAQ'], ['contact', 'Contact']];
+  RE.sections = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['studio', 'Stone studio'], ['samples', 'Window samples'], ['massing', 'Explore 3D'], ['blueprint', 'Floor plans'], ['projects', 'Projects'], ['handbook', 'Handbook'], ['control', 'Site control'], ['estimator', 'Planner'], ['tools', 'Site calculators'], ['reviews', 'Reviews'], ['faq', 'FAQ'], ['contact', 'Contact']];
 
   RE.initCore = () => {
     $$('[data-logo]').forEach(e => { e.innerHTML = RE.logoSVG(); });

@@ -63,13 +63,13 @@
   /* our story, with captions set in type rather than burned in */
   F.cinema = () => {
     const box = $('#cinema'); let v, lastFocus;
-    const CAPS = [[.6, 4.2, 'It begins as a line'], [4.6, 9, 'Then the ground takes the load'], [9.9, 12.5, 'Stone, matched slab by slab'], [12.9, 15.5, 'Timber, fitted by our own joiners'], [15.900, 18.5, 'Rooms people remember'], [18.9, 21.5, 'Places that never close'], [21.9, 24.5, 'Buildings that welcome the rain'], [24.9, 29.4, 'Since 1985, from Guwahati'], [30.4, 60, 'Spaces built to last, designed to be felt']];
+    const CAPS = [[.6, 4.2, 'It begins as a line'], [4.6, 9, 'Then the ground takes the load'], [9.9, 12.5, 'Stone, matched slab by slab'], [12.9, 15.5, 'Timber, fitted by our own joiners'], [15.900, 18.5, 'Rooms people remember'], [18.9, 21.5, 'Places that never close'], [21.9, 24.5, 'Buildings that welcome the rain'], [24.9, 29.4, 'Since 1985, from Guwahati'], [30.4, 90, 'Spaces built to last, designed to be felt']];
     const close = () => { v?.pause(); box.hidden = true; box.replaceChildren(); RE.unlock(); lastFocus?.focus({ preventScroll: true }); };
     document.addEventListener('click', e => {
-      if (!e.target.closest('[data-film-open]')) return; lastFocus = document.activeElement; box.hidden = false; RE.lock();
-      box.innerHTML = `<button class="sh-x" type="button">Close<b></b></button><video playsinline preload="auto" src="assets/video/story.mp4" poster="${RE.img('clubhouse')}"></video><p class="cap" aria-live="polite"></p><div class="tr"><button class="btn btn-hot" type="button">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Film position"></div>`;
-      v = $('video', box); const cap = $('.cap', box), pb = $('.tr button', box), rg = $('.tr input', box); $('.sh-x', box).focus();
-      const label = () => { pb.textContent = v.ended ? 'Play again' : v.paused ? 'Play' : 'Pause'; }; ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, label));
+      if (!e.target.closest('[data-film-open]')) return; lastFocus = document.activeElement; box.hidden = false; RE.lock(); const tall = innerHeight > innerWidth * 1.15; box.classList.toggle('tall', tall); box.classList.remove('end');
+      box.innerHTML = `<button class="sh-x" type="button">Close<b></b></button><video playsinline preload="auto" src="assets/video/story${tall ? '-p' : ''}.mp4" poster="${RE.img(tall ? 'clubhouse_p' : 'clubhouse')}"></video><div class="cin-end" aria-hidden="true">${RE.logoSVG()}</div><p class="cin-sub" aria-live="polite"></p><div class="tr"><button class="btn btn-hot" type="button">Pause</button><input type="range" min="0" max="1000" value="0" aria-label="Film position"></div>`;
+      v = $('video', box); const cap = $('.cin-sub', box), pb = $('.tr button', box), rg = $('.tr input', box); $('.sh-x', box).focus();
+      const label = () => { pb.textContent = v.ended ? 'Play again' : v.paused ? 'Play' : 'Pause'; }; ['play', 'pause', 'ended'].forEach(n => v.addEventListener(n, () => { label(); box.classList.toggle('end', v.ended); }));
       v.addEventListener('timeupdate', () => { const c = CAPS.find(c => v.currentTime >= c[0] && v.currentTime < c[1]); cap.style.opacity = c ? 1 : 0; if (c && cap.textContent !== c[2]) cap.textContent = c[2]; if (v.duration && document.activeElement !== rg) rg.value = v.currentTime / v.duration * 1000; });
       rg.addEventListener('input', () => { if (v.duration) v.currentTime = rg.value / 1000 * v.duration; }); pb.addEventListener('click', () => { v.paused ? v.play() : v.pause(); }); v.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
       v.play().catch(label); $('.sh-x', box).addEventListener('click', close);
