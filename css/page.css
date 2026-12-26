@@ -10,3 +10,8 @@ body.pg { background: var(--basalt); } .pg main { display: block; } .pg #top .qu
 .pg-all { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; } .pg-all a { padding: 12px 20px; border-radius: 99px; box-shadow: inset 0 0 0 1.3px var(--line); font-weight: 520; } .pg-all a:hover { background: var(--fg); color: var(--bg); }
 .tl-more a { display: grid; grid-template-columns: 1fr 54px; gap: 4px 20px; padding: 20px 0; border-top: 1px solid var(--line); text-align: left; align-items: center; } .tl-more a:last-child { border-bottom: 1px solid var(--line); } .tl-more a .round { grid-column: 2; grid-row: 1 / 3; }
 @media (max-width: 899px) { .pg .pillar > p { grid-column: 2; grid-row: 2; margin: 0; } .pg .pillar { row-gap: 6px; } .pg .pillar > .ic, .pg .pillar > .round { grid-row: 1 / 3; } .pg .pillar > .round { grid-column: 3; } .pg .pillar > div { align-self: end; } }
+/* the tidy start for grouped choices, as on the home page */
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend { font-weight: 550; padding: 0; margin-bottom: 12px; }
+
+/* a material on its own page: clear the header on a computer */
+@media (min-width: 900px) { .pg .mat-hero > div { padding-top: 104px; } }

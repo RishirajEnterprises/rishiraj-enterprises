@@ -1,7 +1,7 @@
 /* Stones and tiles offered in the sample studio. The picture for each is assets/slabs/<id>.webp,
    a seamless 900 x 900 mm piece of slab. printed = pattern is only on the face, so cut edges show the body. */
 window.RE = window.RE || {};
-RE.sampleFamilies = [["marble","Marble"],["granite","Granite"],["mota","15 mm mota tile"],["vitrified","10 mm vitrified"],["nano","Nano white"],["quartz","Quartz, Caesarstone type"]];
+RE.sampleFamilies = [["marble","Marble"],["granite","Granite"],["mota","15 mm composite tile (mota)"],["vitrified","10 mm vitrified"],["nano","Nano white"],["quartz","Quartz, Caesarstone type"]];
 RE.sampleThick = {"marble":[[16,18,20],18],"granite":[[16,18,20],18],"mota":[[15],15],"vitrified":[[10],10],"nano":[[16,18,20],18],"quartz":[[15,20],20]};
 RE.sampleFinish = {"marble":["P","H","L"],"granite":["P","H","L"],"mota":["P","H"],"vitrified":["P","H"],"nano":["P"],"quartz":["P","H"]};
 RE.sampleStones = [

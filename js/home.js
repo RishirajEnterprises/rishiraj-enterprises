@@ -8,7 +8,7 @@
 
   RE.initHome = () => {
     const rb = $('.ribbon-t'), one = RE.ribbon.map(t => `<span>${esc(t)}</span>`).join(''); rb.innerHTML = one + one; strip(rb, 1, .9);
-    const lg = $('.logos'), l1 = RE.clients.map(([n, f, k]) => `<div class="${k}"><img src="assets/logos/${f}.png" alt="${esc(n)}" loading="lazy"></div>`).join(''); lg.innerHTML = l1 + l1.replace(/alt="[^"]*"/g, 'alt=""'); strip(lg, 1, .7);
+    const lg = $('.logos'), l1 = RE.clients.map(([n, f, k]) => `<div class="${k}"><img src="assets/logos/${f}.webp" alt="${esc(n)}" loading="lazy"></div>`).join(''); lg.innerHTML = l1 + l1.replace(/alt="[^"]*"/g, 'alt=""'); strip(lg, 1, .7);
 
     /* numbers: each digit is a reel */
     const G = $('.nums-g'); G.innerHTML = RE.stats.map(s => { const v = s.n().toLocaleString('en-IN'); return `<div class="num"><strong aria-label="${v}${s.suffix}">${[...v].map((c, i) => /\d/.test(c) ? `<span class="rl" aria-hidden="true" style="--i:${i}"><i data-d="${c}">${[...Array(10).keys(), ...Array(10).keys()].map(d => `<b>${d}</b>`).join('')}</i></span>` : `<span aria-hidden="true">${c}</span>`).join('')}<span aria-hidden="true">${s.suffix}</span></strong><div><h3>${s.label}</h3><p>${s.note}</p></div></div>`; }).join('');

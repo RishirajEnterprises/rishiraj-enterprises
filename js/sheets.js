@@ -65,7 +65,11 @@
      Every page opened is one step in the browser's history. Back walks through
      them to the spot you left, and closing goes home without leaving dead steps. */
   let cur = null, live = null, ob = null, back = null, busy = false, ghost = null, at = 0, spots = {}, closing = false, leaving = 0;
-  const step = () => { try { return history.state?.re || 0; } catch { return 0; } }, base = () => location.pathname + location.search;
+  const step = () => { try { return history.state?.re || 0; } catch { return 0; } }, base = () => RE.clean ? '/' : location.pathname + location.search, HOME = document.title;
+  /* the address of a page, the page the address asks for, and moving on to a new one */
+  const addr = id => { const r = RE.route(id), p = r ? RE.path(r.id) : ''; return p && p[0] !== '#' ? '/' + p + (r.arg ? '?code=' + r.arg : '') : '/#' + id; };
+  const asked = () => { const h = location.hash.slice(1); if (!RE.clean || RE.route(h)) return h; try { return history.state?.id || ''; } catch { return ''; } };
+  const put = (id, n) => { if (RE.clean) return history.pushState({ re: n, id }, '', addr(id)); location.hash = id; history.replaceState({ re: n }, ''); };
   /* the big picture of a page starts loading as the finger goes down, and fades in over its own thumbnail */
   const heroOf = id => { const r = RE.route(id); if (!r) return null; const n = r.kind === 'material' ? 'sw_' + r.x.id : r.kind === 'about' ? 'profile_lobby' : r.x.img; return n ? img(r.kind !== 'material' && r.kind !== 'about' && RE.upright.includes(n) && matchMedia('(max-aspect-ratio: 4/5)').matches ? n + '_p' : n) : null; };
   const warm = {}; RE.warm = id => { const u = heroOf(id); if (u && !warm[u]) { warm[u] = new Image(); warm[u].decoding = 'async'; warm[u].src = u; } };
@@ -101,15 +105,15 @@
   const lerp = RE.lerp;
 
   function fill(r) {
-    const p = PAGE[r.kind](r); cur = r.id; sheet.className = p.g; sheet.setAttribute('aria-label', p.t); sheet.innerHTML = `<i class="sh-prog"></i><div class="sh-bar"><button class="where pill" type="button" data-close>${r.kind === 'about' ? 'Company' : SET[r.kind][1]}</button><button class="sh-x" type="button" data-close>Close<b></b></button></div>${p.h}`; sheet.scrollTop = 0; ob?.disconnect(); ob = RE.reveal(sheet, sheet); if (p.init) { const b = document.createElement('div'); b.className = 'tool-page'; const bar = $('.sh-bar', sheet); while (bar.nextSibling) b.append(bar.nextSibling); sheet.append(b); live = p.init(b) || null; } $('.sh-x', sheet).focus({ preventScroll: true });
+    const p = PAGE[r.kind](r); cur = r.id; if (RE.clean) document.title = p.t + ' | Rishiraj Enterprises'; sheet.className = p.g; sheet.setAttribute('aria-label', p.t); sheet.innerHTML = `<i class="sh-prog"></i><div class="sh-bar"><button class="where pill" type="button" data-close>${r.kind === 'about' ? 'Company' : SET[r.kind][1]}</button><button class="sh-x" type="button" data-close>Close<b></b></button></div>${p.h}`; sheet.scrollTop = 0; ob?.disconnect(); ob = RE.reveal(sheet, sheet); if (p.init) { const b = document.createElement('div'); b.className = 'tool-page'; const bar = $('.sh-bar', sheet); while (bar.nextSibling) b.append(bar.nextSibling); sheet.append(b); live = p.init(b) || null; } $('.sh-x', sheet).focus({ preventScroll: true });
     const im = $('.sh-hero img, .mat-hero > img', sheet); if (im && !im.complete) { const h = im.closest('.sh-hero'); if (h && r.x?.img) h.style.backgroundImage = `url("${img(r.x.img)}")`; im.classList.add('wait'); const on = () => im.classList.remove('wait'); im.addEventListener('load', on, { once: true }); im.addEventListener('error', on, { once: true }); }
   }
   RE.open = (id, el) => {
     if (leaving) return void setTimeout(() => RE.open(id, el), 50);
     const r = RE.route(id); if (!r || closing || (busy && !el)) return; if ($('#lightbox').hidden === false) closeBox(true);
-    if (cur === r.id) { RE.menu?.(false); if (r.arg) live?.go?.(r.arg); return; } if (run) land(); const fresh = sheet.hidden, mine = location.hash.slice(1) !== id, was = at, q = reduced ? null : source(el);
+    if (cur === r.id) { RE.menu?.(false); if (r.arg) live?.go?.(r.arg); return; } if (run) land(); const fresh = sheet.hidden, mine = asked() !== id, was = at, q = reduced ? null : source(el);
     if (!fresh) spots[at] = sheet.scrollTop;
-    if (mine) { const n = fresh ? step() + 1 : at + 1; try { location.hash = id; history.replaceState({ re: n }, ''); } catch { } at = n; delete spots[n]; } else at = step();
+    if (mine) { const n = fresh ? step() + 1 : at + 1; try { put(id, n); } catch { } at = n; delete spots[n]; } else at = step();
     const goingBack = !fresh && !mine && at < was, spot = goingBack ? spots[at] || 0 : 0;
     if (fresh) back = el || document.activeElement;
     live?.stop?.(); live = null; if (!fresh && !reduced) keep(); RE.lock(); cur = r.id;
@@ -131,8 +135,8 @@
   };
   /* where: a place on the home page. the home page moves there first, out of sight, then the page lifts away */
   RE.closeSheet = (quick, where) => {
-    if (sheet.hidden || closing) return; if (run) land(); closing = true; cur = null; live?.stop?.(); live = null; const n = step(); at = 0; spots = {};
-    try { if (n > 0) { leaving = 1; history.go(-n); setTimeout(home, 500); } else if (location.hash) history.replaceState(null, '', base()); } catch { leaving = 0; }
+    if (sheet.hidden || closing) return; if (run) land(); closing = true; cur = null; if (RE.clean) document.title = HOME; live?.stop?.(); live = null; const n = step(); at = 0; spots = {};
+    try { if (n > 0) { leaving = 1; history.go(-n); setTimeout(home, 500); } else if (RE.clean ? asked() : location.hash) history.replaceState(null, '', base()); } catch { leaving = 0; }
     const end = () => { sheet.hidden = true; sheet.replaceChildren(); sheet.style.opacity = sheet.style.pointerEvents = ''; dropGhost(); dropMorph(); busy = closing = false; RE.unlock(); ob?.disconnect(); if (!quick && !where) back?.focus?.({ preventScroll: true }); };
     dropGhost(); if (where) RE.jump(where.el, where.offset); if (reduced || quick) return end(); sheet.style.pointerEvents = 'none'; const q = where ? null : source(back);
     if (where) return move([to(sheet, [{ transform: 'none' }, { transform: 'translateY(-100%)' }], 620, { easing: 'cubic-bezier(.65, 0, .2, 1)' })], end);
@@ -141,7 +145,7 @@
   };
   RE.leaveTo = (el, offset = 0) => { if (sheet.hidden) return false; RE.closeSheet(false, { el, offset }); return true; };
   RE.isClosing = () => closing;
-  const home = () => { if (!leaving) return; leaving = 0; try { if (location.hash && RE.route(location.hash.slice(1))) history.replaceState(null, '', base()); } catch { } };
+  const home = () => { if (!leaving) return; leaving = 0; try { if (RE.route(asked())) history.replaceState(null, '', base()); } catch { } };
 
   /* ---- image viewer ------------------------------------------------------ */
   const box = $('#lightbox'); let lbBack;
@@ -155,7 +159,7 @@
       const g = e.target.closest('[data-goto]'); if (g) return RE.leaveTo('#' + g.dataset.goto); const t = e.target.closest('[data-try]'); if (t) { RE.leaveTo('#floor'); setTimeout(() => $(`.sws [data-i="0"][data-m="${t.dataset.try}"]`)?.click(), 900); }
     });
     document.addEventListener('keydown', e => { if (!box.hidden) { if (e.key === 'Escape') { e.stopPropagation(); return closeBox(); } if (/Arrow(Left|Right)/.test(e.key)) $('.lb-row', box).scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * innerWidth, behavior: 'smooth' }); return RE.trap(box, e); } if (sheet.hidden) return; if (e.key === 'Escape') RE.closeSheet(); RE.trap(sheet, e); });
-    const go = () => { const h = location.hash.slice(1); const q = RE.route(h); if (leaving) return home(); if (q) { if (cur !== q.id || q.arg) { if (closing) return; if (run) land(); RE.open(h); } } else if (!sheet.hidden) RE.closeSheet(); }; addEventListener('popstate', () => { if (leaving) home(); }); addEventListener('hashchange', go); RE.boot = go;
+    const go = () => { const h = asked(), q = RE.route(h); if (leaving) return home(); if (q && RE.clean && location.hash) try { history.replaceState({ re: step(), id: h }, '', addr(h)); } catch { } if (q) { if (cur !== q.id || q.arg) { if (closing) return; if (run) land(); RE.open(h); } } else if (!sheet.hidden) RE.closeSheet(); }; addEventListener('popstate', () => { if (leaving) home(); else if (RE.clean) go(); }); addEventListener('hashchange', go); RE.boot = go;
     ['pointerdown', 'pointerenter', 'focusin'].forEach(n => document.addEventListener(n, e => { const o = e.target.closest?.('[data-open], a[href^="#"]'); if (o) RE.warm(o.dataset.open || o.getAttribute('href').slice(1)); }, { passive: true, capture: true }));
   };
 })();

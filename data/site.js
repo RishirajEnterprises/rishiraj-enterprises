@@ -94,10 +94,13 @@ RE.timeline = [
 ];
 
 RE.clients = [
-  ['Reliance Industries', 'reliance', 'l'], ['Marriott Hotels', 'marriott', 'l'], ['Infosys', 'infosys', 'l'], ['Tanishq', 'tanishq', 'l'],
-  ['Burger King', 'burgerking', 'l'], ['Kalyan Jewellers', 'kalyan', 'l'], ['Royal Global University', 'rgu', 'd'], ['Muthoot Finance', 'muthoot', 'l'],
-  ['Raymond Realty', 'raymond', 'd'], ['Auspire Developers', 'auspire', 'l'], ['Subham Group', 'subham', 'd'], ['iosis Spa and Salon', 'iosis', 'l'],
-  ['Protech Group', 'protech', 'd'], ['Nagaon Nursing and Maternity Home', 'nagaon', 'l'], ['LinkedIn', 'linkedin', 'l']
+  ['Reliance Industries', 'reliance', 'l'], ['Tata', 'tata', 'l'], ['Marriott Hotels', 'marriott', 'l'], ['Infosys', 'infosys', 'l'],
+  ['Raymond Realty', 'raymond', 'd'], ['Mahindra', 'mahindra', 'l'], ['Tanishq', 'tanishq', 'l'], ['NVIDIA', 'nvidia', 'l'],
+  ['Burger King', 'burgerking', 'l'], ['Aditya Birla Group', 'birla', 'l'], ['Royal Global University', 'rgu', 'd'], ['Qualcomm', 'qualcomm', 'l'],
+  ['Levi’s', 'levis', 'l'], ['Kalyan Jewellers', 'kalyan', 'l'], ['Pidilite', 'pidilite', 'l'], ['Muthoot Finance', 'muthoot', 'l'],
+  ['Subham Group', 'subham', 'd'], ['GIVA', 'giva', 'l'], ['IPSA', 'ipsa', 'l'], ['Killer', 'killer', 'l'],
+  ['LinkedIn', 'linkedin', 'l'], ['Protech Group', 'protech', 'd'], ['Auspire Developers', 'auspire', 'l'], ['iosis Spa and Salon', 'iosis', 'l'],
+  ['Nagaon Nursing and Maternity Home', 'nagaon', 'l']
 ];
 
 RE.reviews = [

@@ -5,6 +5,12 @@
   const d = document, root = d.documentElement, $ = (s, r = d) => r.querySelector(s), $$ = (s, r = d) => [...r.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, R = window.RE;
 
+  const year = new Date().getFullYear(); $$('[data-year]').forEach(e => { e.textContent = year; }); $$('[data-since]').forEach(e => { e.textContent = year - 1985; });
+
+  /* a page refreshed after it was opened from the home page shares its history with the home page.
+     going back then only changes the address, so the right page is fetched for it */
+  const mine = location.pathname; addEventListener('popstate', () => { if (location.pathname !== mine) location.reload(); });
+
   /* header leaves on the way down and returns on the way up */
   let last = 0; const top = $('#top'); addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { top.classList.toggle('hide', y > last && y > innerHeight * .5 && !root.classList.contains('menu-open')); last = y; } const m = root.scrollHeight - innerHeight; root.style.setProperty('--p', m > 0 ? y / m : 0); }, { passive: true });
 
@@ -37,5 +43,5 @@
   const t = $('[data-tool]'); if (!t || !R?.toolPage) return;
   R.lock = () => root.classList.add('locked'); R.unlock = () => root.classList.remove('locked');
   R.pageScroll = { get scrollTop() { return scrollY; }, scrollTo: o => window.scrollTo(o), addEventListener: (...a) => addEventListener(...a), removeEventListener: (...a) => removeEventListener(...a) };
-  const arg = /^#tool-sample[-/]([A-Za-z0-9-]+)$/.exec(location.hash)?.[1], p = R.toolPage[t.dataset.tool](arg), crumbs = $('.crumbs', t), more = $('.tl-more', t), extra = $('[data-extra]', t); t.innerHTML = p.h; if (crumbs) $('.tl-head .wrap', t)?.prepend(crumbs); if (more) { $('.tl-more', t)?.replaceWith(more); if (extra) more.closest('section').before(extra); } p.init?.(t);
+  const arg = /^#tool-sample[-/]([A-Za-z0-9-]+)$/.exec(location.hash)?.[1] || /[?&]code=([A-Za-z0-9-]+)/.exec(location.search)?.[1], p = R.toolPage[t.dataset.tool](arg), crumbs = $('.crumbs', t), more = $('.tl-more', t), extra = $('[data-extra]', t); t.innerHTML = p.h; if (crumbs) $('.tl-head .wrap', t)?.prepend(crumbs); if (more) { $('.tl-more', t)?.replaceWith(more); if (extra) more.closest('section').before(extra); } p.init?.(t);
 })();

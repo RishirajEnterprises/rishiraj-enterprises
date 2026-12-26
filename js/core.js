@@ -22,8 +22,12 @@ window.RE = window.RE || {};
 
   /* services, handbook pages and calculators also live at an address of their own (data/pages.js), so they can be found
      and shared. on this page the same links open in place */
-  RE.path = id => RE.paths?.[id] || '#' + id;
-  RE.own = id => /(^|\.)rishiraj\.co\.in$/.test(location.hostname) && RE.paths?.[id] ? 'https://rishiraj.co.in/' + RE.paths[id] : null;
+  RE.path = id => RE.paths?.[id] || RE.also?.[id] || '#' + id;
+  /* on the website itself every page that opens over the home page shows its own proper address, with no # in it.
+     (the private preview has no address bar, so there it keeps the short form) */
+  RE.clean = !!document.querySelector('base[data-home]'); RE.live = /(^|\.)rishiraj\.co\.in$|^localhost$|^127\./.test(location.hostname);
+  RE.codeAt = c => { try { if (RE.clean) history.replaceState({ ...history.state, id: 'tool-sample-' + c }, '', '/' + RE.paths['tool-sample'] + '?code=' + c); else if (RE.pageScroll) history.replaceState(history.state, '', location.pathname + (RE.live ? '?code=' + c : location.search + '#tool-sample-' + c)); else history.replaceState(history.state, '', '#tool-sample-' + c); } catch { } };
+  RE.own = id => /(^|\.)rishiraj\.co\.in$/.test(location.hostname) && !RE.path(id).startsWith('#') ? 'https://rishiraj.co.in/' + RE.path(id) : null;
   RE.link = (id, cls, rest = '', inner = '') => RE.paths?.[id] ? `<a class="${cls}" href="${RE.paths[id]}" draggable="false" data-open="${id}" ${rest}>${inner}</a>` : `<button class="${cls}" type="button" data-open="${id}" ${rest}>${inner}</button>`;
 
   let io;
