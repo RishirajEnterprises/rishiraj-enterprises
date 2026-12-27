@@ -5,6 +5,7 @@
   const d = document, root = d.documentElement, $ = (s, r = d) => r.querySelector(s), $$ = (s, r = d) => [...r.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, R = window.RE;
 
+  if (/(^|\.)rishiraj\.co\.in$/.test(location.hostname) && 'serviceWorker' in navigator) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => { }), 3500));
   const year = new Date().getFullYear(); $$('[data-year]').forEach(e => { e.textContent = year; }); $$('[data-since]').forEach(e => { e.textContent = year - 1985; });
 
   /* a page refreshed after it was opened from the home page shares its history with the home page.
@@ -15,7 +16,7 @@
   addEventListener('pageswap', e => { const v = e.viewTransition; if (!v) return; [v.ready, v.finished, v.updateCallbackDone].forEach(q => q?.catch(() => {})); const to = e.activation?.entry?.url; if (!to || new URL(to).pathname.replace(/index\.html$/, '') === new URL('./', document.baseURI).pathname) v.skipTransition(); });
 
   /* header leaves on the way down and returns on the way up */
-  let last = 0; const top = $('#top'), prog = $('.pg-prog'); addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) > 6) { top.classList.toggle('hide', y > last && y > innerHeight * .5 && !root.classList.contains('menu-open')); last = y; } const m = root.scrollHeight - innerHeight; prog?.style.setProperty('--p', m > 0 ? y / m : 0); }, { passive: true });
+  let last = 0; const top = $('#top'), prog = $('.pg-prog'); addEventListener('scroll', () => { const y = scrollY; top.classList.toggle('mid', y > 60); if (Math.abs(y - last) > 6) { top.classList.toggle('hide', y > last && y > 60 && !root.classList.contains('menu-open')); last = y; } const m = root.scrollHeight - innerHeight; prog?.style.setProperty('--p', m > 0 ? y / m : 0); }, { passive: true });
 
   /* menu */
   const b = $('#menu-btn'), m = $('#menu'), menu = on => { root.classList.toggle('menu-open', on); root.classList.toggle('locked', on); b.setAttribute('aria-expanded', on); b.firstElementChild.textContent = on ? 'Close' : 'Menu'; if (on) m.scrollTop = 0; };
@@ -40,11 +41,11 @@
   });
   d.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!box.hidden && was) shut(); else if (root.classList.contains('menu-open')) { menu(false); b.focus(); } });
   /* WhatsApp button: after the first screen, out of the way while reading down on a phone, and never over a calculator's answer */
-  const wa = $('#wa'); if ($('[data-tool]')) wa.remove(); else { let y0 = 0, down = true; const see = () => { const y = scrollY; if (Math.abs(y - y0) > 6) { down = y > y0; y0 = y; } wa.classList.toggle('off', y < innerHeight * .6 || (down && innerWidth < 800)); }; addEventListener('scroll', see, { passive: true }); see(); }
+  const wa = $('#wa'), tel = $('#menu a[href^="tel:"]'); if ($('[data-tool]')) wa.remove(); else { const n = d.createElement('nav'); if (tel) { n.id = 'dock'; n.className = 'off'; n.setAttribute('aria-label', 'Contact us'); n.innerHTML = `<a href="${tel.getAttribute('href')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500C10.500 20 4 13.500 3.500 5.600A1.500 1.500 0 0 1 5 4Z"/></svg>Call</a><a href="${wa.href}" target="_blank" rel="noopener">${wa.querySelector('svg').outerHTML}WhatsApp</a><a class="hot" href="./#contact">Get a quote</a>`; wa.after(n); } let y0 = 0, down = true; const see = () => { const y = scrollY; if (Math.abs(y - y0) > 6) { down = y > y0; y0 = y; } const off = y < innerHeight * .6 || (down && innerWidth < 800); wa.classList.toggle('off', off); n.classList.toggle('off', off); }; addEventListener('scroll', see, { passive: true }); see(); }
 
   /* calculator pages: the figures on the page become live */
   const t = $('[data-tool]'); if (!t || !R?.toolPage) return;
   R.lock = () => root.classList.add('locked'); R.unlock = () => root.classList.remove('locked');
   R.pageScroll = { get scrollTop() { return scrollY; }, scrollTo: o => window.scrollTo(o), addEventListener: (...a) => addEventListener(...a), removeEventListener: (...a) => removeEventListener(...a) };
-  const arg = /^#tool-sample[-/]([A-Za-z0-9-]+)$/.exec(location.hash)?.[1] || /[?&]code=([A-Za-z0-9-]+)/.exec(location.search)?.[1], p = R.toolPage[t.dataset.tool](arg), crumbs = $('.crumbs', t), more = $('.tl-more', t), extra = $('[data-extra]', t); t.innerHTML = p.h; if (crumbs) $('.tl-head .wrap', t)?.prepend(crumbs); if (more) { $('.tl-more', t)?.replaceWith(more); if (extra) more.closest('section').before(extra); } p.init?.(t);
+  const arg = /^#tool-(?:sample|room|stones)[-/]([A-Za-z0-9-]+)$/.exec(location.hash)?.[1] || /[?&]code=([A-Za-z0-9-]+)/.exec(location.search)?.[1], p = R.toolPage[t.dataset.tool](arg), crumbs = $('.crumbs', t), more = $('.tl-more', t), extra = $('[data-extra]', t); t.innerHTML = p.h; if (crumbs) $('.tl-head .wrap', t)?.prepend(crumbs); if (more) { $('.tl-more', t)?.replaceWith(more); if (extra) more.closest('section').before(extra); } p.init?.(t);
 })();

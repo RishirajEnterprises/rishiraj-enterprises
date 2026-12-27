@@ -26,7 +26,9 @@ window.RE = window.RE || {};
   /* on the website itself every page that opens over the home page shows its own proper address, with no # in it.
      (the private preview has no address bar, so there it keeps the short form) */
   RE.clean = !!document.querySelector('base[data-home]'); RE.live = /(^|\.)rishiraj\.co\.in$|^localhost$|^127\./.test(location.hostname);
-  RE.codeAt = c => { try { if (RE.clean) history.replaceState({ ...history.state, id: 'tool-sample-' + c }, '', '/' + RE.paths['tool-sample'] + '?code=' + c); else if (RE.pageScroll) history.replaceState(history.state, '', location.pathname + (RE.live ? '?code=' + c : location.search + '#tool-sample-' + c)); else history.replaceState(history.state, '', '#tool-sample-' + c); } catch { } };
+  RE.codeAt = (c, tool = 'sample') => { const id = 'tool-' + tool, k = c ? '-' + c : '', a = c ? '?code=' + c : ''; try { if (RE.clean) history.replaceState({ ...history.state, id: id + k }, '', '/' + RE.paths[id] + a); else if (RE.pageScroll) history.replaceState(history.state, '', location.pathname + (RE.live ? a : location.search + '#' + id + k)); else history.replaceState(history.state, '', '#' + id + k); } catch { } };
+  /* what a visitor has seen once stays on the device, so the next visit opens at once, even on a weak signal (sw.js) */
+  RE.keepClose = () => { if (!/(^|\.)rishiraj\.co\.in$/.test(location.hostname) && !RE.keepTest || !('serviceWorker' in navigator)) return; addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => { }), 3500)); };
   RE.own = id => /(^|\.)rishiraj\.co\.in$/.test(location.hostname) && !RE.path(id).startsWith('#') ? 'https://rishiraj.co.in/' + RE.path(id) : null;
   RE.link = (id, cls, rest = '', inner = '') => RE.paths?.[id] ? `<a class="${cls}" href="${RE.paths[id]}" draggable="false" data-open="${id}" ${rest}>${inner}</a>` : `<button class="${cls}" type="button" data-open="${id}" ${rest}>${inner}</button>`;
 
@@ -83,7 +85,7 @@ window.RE = window.RE || {};
     veil.animate([{ transform: `translateY(${up ? -100 : 100}%)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'both' }).onfinish = () => { settle(); veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480, delay: 90, easing: 'ease-in-out', fill: 'both' }).onfinish = () => { veil.remove(); veil = null; }; };
   };
 
-  RE.sections = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['studio', 'Stone studio'], ['samples', 'Window samples'], ['massing', 'Explore 3D'], ['blueprint', 'Floor plans'], ['projects', 'Projects'], ['handbook', 'Handbook'], ['control', 'Site control'], ['estimator', 'Planner'], ['tools', 'Site calculators'], ['reviews', 'Reviews'], ['faq', 'FAQ'], ['contact', 'Contact']];
+  RE.sections = [['home', 'Home'], ['about', 'About'], ['services', 'Services'], ['studio', 'Stone studio'], ['tool-room', 'Room viewer'], ['tool-stones', 'Material library'], ['samples', 'Window samples'], ['massing', 'Explore 3D'], ['blueprint', 'Floor plans'], ['projects', 'Projects'], ['handbook', 'Handbook'], ['control', 'Site control'], ['estimator', 'Planner'], ['tools', 'Site calculators'], ['reviews', 'Reviews'], ['faq', 'FAQ'], ['contact', 'Contact']];
 
   RE.initCore = () => {
     $$('[data-logo]').forEach(e => { if (!e.firstElementChild) e.innerHTML = RE.logoSVG(); });
@@ -96,7 +98,7 @@ window.RE = window.RE || {};
     /* header hides on the way down, returns on the way up */
     let last = 0, down = false; const top = $('#top'), wa = $('#wa'); wa.href = `https://wa.me/${RE.site.whatsapp}?text=${encodeURIComponent('Hello Rishiraj Enterprises, I would like to discuss a project.')}`;
     const con = $('#contact'), home = $('#home');
-    RE.follow(null, () => [scrollY, home.offsetHeight, con.getBoundingClientRect().top], ([y, h, c]) => { if (Math.abs(y - last) > 6) { down = y > last; top.classList.toggle('hide', down && y > innerHeight * .9 && !document.documentElement.classList.contains('menu-open')); last = y; } wa.classList.toggle('off', (down && innerWidth < 800) || y < h - innerHeight * .3 || c < innerHeight * .6); });
+    RE.follow(null, () => [scrollY, home.offsetHeight, con.getBoundingClientRect().top], ([y, h, c]) => { top.classList.toggle('mid', y > innerHeight * .9); if (Math.abs(y - last) > 6) { down = y > last; top.classList.toggle('hide', down && y > innerHeight * .9 && !document.documentElement.classList.contains('menu-open')); last = y; } const off = (down && innerWidth < 800) || y < h - innerHeight * .3 || c < innerHeight * .6; wa.classList.toggle('off', off); $('#dock')?.classList.toggle('off', off); });
     /* current section in the header links */
     const links = $$('.quick a'); links.forEach(a => { const s = $(a.getAttribute('href')); if (s) new IntersectionObserver(e => a.classList.toggle('on', e[0].isIntersecting), { rootMargin: '-45% 0px -50% 0px' }).observe(s); });
 
@@ -109,19 +111,22 @@ window.RE = window.RE || {};
       RE._underMenu = menu; RE.travel(go); RE._underMenu = false;
     });
 
-    initMenu(); initCursor(); initEggs(); initArrows();
+    initMenu(); dock(); initCursor(); initEggs(); initArrows();
   };
+
+  /* on a phone: call, WhatsApp or write, always one tap away. it steps aside while reading down */
+  function dock() { const wa = $('#wa'), tel = $('#menu a[href^="tel:"]'); if (!tel) return; const n = document.createElement('nav'); n.id = 'dock'; n.className = 'off'; n.setAttribute('aria-label', 'Contact us'); n.innerHTML = `<a href="${tel.getAttribute('href')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l1.500 4.500-2.200 1.600a12 12 0 0 0 5.600 5.600l1.600-2.200L20 15v4a1.500 1.500 0 0 1-1.600 1.500C10.500 20 4 13.500 3.500 5.600A1.500 1.500 0 0 1 5 4Z"/></svg>Call</a><a href="${wa.href}" target="_blank" rel="noopener">${wa.querySelector('svg').outerHTML}WhatsApp</a><a class="hot" href="#contact">Get a quote</a>`; wa.after(n); }
 
   function initMenu() {
     const root = document.documentElement, b = $('#menu-btn'), m = $('#menu');
-    const count = { services: RE.services.length, projects: RE.projects.length, handbook: RE.pillars.length, samples: RE.sampleDesigns.length, tools: RE.tools.length - 1 };
+    const count = { services: RE.services.length, projects: RE.projects.length, handbook: RE.pillars.length, samples: RE.sampleDesigns.length, 'tool-stones': RE.sampleStones.filter(s => !s.hide).length, tools: RE.tools.filter(t => !t.own).length };
     $('.menu-list').innerHTML = RE.sections.map(([id, n]) => `<a href="#${id}">${n}${count[id] ? `<small>${count[id]}</small>` : ''}</a>`).join('');
     $('[data-contacts]').innerHTML = RE.site.phones.map(p => `<li><a href="tel:${p.tel}">${p.show}</a></li>`).join('') + RE.site.emails.map(x => `<li><a href="mailto:${x}">${x}</a></li>`).join('');
     RE.menu = on => { root.classList.toggle('menu-open', on); b.setAttribute('aria-expanded', on); b.firstElementChild.textContent = on ? 'Close' : 'Menu'; if (on) { RE.lock(); m.scrollTop = 0; } else RE.unlock(); };
     b.addEventListener('click', () => RE.menu(!root.classList.contains('menu-open')));
     document.addEventListener('keydown', e => { if (!root.classList.contains('menu-open')) return; if (e.key === 'Escape') { RE.menu(false); b.focus(); } });
     /* search */
-    const idx = [...RE.services.map(s => ['service-' + s.id, s.name, 'Service', s.short + ' ' + s.lede + ' ' + s.scope.join(' ')]), ...RE.projects.map(p => ['project-' + p.id, p.name, 'Project', [p.type, p.place, p.line, ...p.packages].join(' ')]), ...RE.materials.map(x => ['material-' + x.id, x.name, 'Material', [x.kind, x.from, x.use, x.line].join(' ')]), ...RE.pillars.map(x => ['pillar-' + x.id, x.name, 'Handbook', x.line + x.lede + JSON.stringify(x.blocks)]), ...RE.capabilities.map(x => ['capability-' + x.id, x.title, 'Engineering', x.line]), ...RE.tools.map(x => ['tool-' + x.id, x.name, 'Tool', x.short + ' ' + x.key]), ...RE.sampleDesigns.map(x => ['tool-sample-' + x.id, x.name, x.id, x.line + ' ' + x.id + ' window door frame patti']), ['all-projects', 'The project record', 'Projects', RE.record.flatMap(g => g.rows.map(r => r.n + ' ' + r.at + ' ' + (r.by || ''))).join(' ')], ['about-us', 'Our story', 'Company', 'history leadership vision mission values team directors strengths']];
+    const idx = [...RE.services.map(s => ['service-' + s.id, s.name, 'Service', s.short + ' ' + s.lede + ' ' + s.scope.join(' ')]), ...RE.projects.map(p => ['project-' + p.id, p.name, 'Project', [p.type, p.place, p.line, ...p.packages].join(' ')]), ...RE.materials.map(x => ['material-' + x.id, x.name, 'Material', [x.kind, x.from, x.use, x.line].join(' ')]), ...RE.pillars.map(x => ['pillar-' + x.id, x.name, 'Handbook', x.line + x.lede + JSON.stringify(x.blocks)]), ...RE.capabilities.map(x => ['capability-' + x.id, x.title, 'Engineering', x.line]), ...RE.tools.map(x => ['tool-' + x.id, x.name, 'Tool', x.short + ' ' + x.key]), ...RE.sampleStones.filter(x => !x.hide).map(x => ['tool-stones-' + x.id, x.name, RE.stoneFamilies.find(f => f[0] === x.fam)[1].split(',')[0], [x.line, x.from, x.fam === 'mota' ? 'motto mota' : ''].join(' ')]), ...RE.sampleDesigns.map(x => ['tool-sample-' + x.id, x.name, x.id, x.line + ' ' + x.id + ' window door frame patti']), ['all-projects', 'The project record', 'Projects', RE.record.flatMap(g => g.rows.map(r => r.n + ' ' + r.at + ' ' + (r.by || ''))).join(' ')], ['about-us', 'Our story', 'Company', 'history leadership vision mission values team directors strengths']];
     const out = $('.find-out'); $('#find').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); if (q.length < 2) return out.replaceChildren(); const hit = idx.map(r => [r, r[1].toLowerCase().includes(q) ? 2 : r[3].toLowerCase().includes(q) ? 1 : 0]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 6); out.innerHTML = hit.length ? hit.map(([r]) => `<a href="#${r[0]}">${esc(r[1])}<span>${r[2]}</span></a>`).join('') : '<p>Nothing matches yet. Try stone, hotel, seismic or teak.</p>'; });
   }
 

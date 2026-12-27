@@ -4,7 +4,8 @@
   const { $, $$, clamp, esc, img, fmt, reduced, arrow } = RE;
 
   /* endless strips that lean into scroll speed */
-  function strip(el, dir, speed) { let x = 0, w = 0, seen = false, last = scrollY; new ResizeObserver(() => { w = el.scrollWidth / 2; }).observe(el); RE.watch(el.parentNode, v => { seen = v; }); if (reduced) return; gsap.ticker.add((t, dt) => { if (RE.covered()) return; const v = scrollY - last; last = scrollY; if (!seen || !w) return; x -= (speed * dt * .06 + Math.abs(v) * .22) * dir; if (x <= -w) x += w; if (x > 0) x -= w; el.style.transform = `translate3d(${x}px,0,0)`; }); }
+  let top = 0; addEventListener('scroll', () => { top = scrollY; }, { passive: true });
+  function strip(el, dir, speed) { let x = 0, w = 0, seen = false, last = 0; new ResizeObserver(() => { w = el.scrollWidth / 2; }).observe(el); RE.watch(el.parentNode, v => { seen = v; }); if (reduced) return; gsap.ticker.add((t, dt) => { const v = top - last; last = top; if (!seen || !w || RE.covered()) return; x -= (speed * dt * .06 + Math.abs(v) * .22) * dir; if (x <= -w) x += w; if (x > 0) x -= w; el.style.transform = `translate3d(${x}px,0,0)`; }); }
 
   RE.initHome = () => {
     const rb = $('.ribbon-t'), one = RE.ribbon.map(t => `<span>${esc(t)}</span>`).join(''); rb.innerHTML = one + one; strip(rb, 1, .9);

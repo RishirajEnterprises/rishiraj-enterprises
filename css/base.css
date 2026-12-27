@@ -90,11 +90,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .no-js .rise, .no-js .wipe > img { opacity: 1; transform: none; clip-path: none; }
 
 /* loader ------------------------------------------------------------------ */
-#loader { position: fixed; inset: 0; z-index: 200; background: var(--blue); color: #fff; display: grid; place-items: center; transition: opacity .8s .1s, visibility 0s .9s; background-image: linear-gradient(rgba(150, 200, 240, .11) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 200, 240, .11) 1px, transparent 1px); background-size: 28px 28px; background-position: 50% 50%; }
+#loader { position: fixed; inset: 0; z-index: 200; background: var(--blue); color: #fff; display: grid; place-items: center; transition: opacity .55s, visibility 0s .55s; background-image: linear-gradient(rgba(150, 200, 240, .11) 1px, transparent 1px), linear-gradient(90deg, rgba(150, 200, 240, .11) 1px, transparent 1px); background-size: 28px 28px; background-position: 50% 50%; }
 #loader.done { opacity: 0; visibility: hidden; }
 #loader svg { width: min(74vw, 620px); overflow: visible; }
-#loader path { fill: transparent; stroke: #eaf5ff; stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: plot 1.7s var(--inout) forwards; animation-delay: calc(var(--i) * 110ms); vector-effect: non-scaling-stroke; }
-#loader.full path { animation: plot 1.7s var(--inout) forwards, ink .5s forwards; animation-delay: calc(var(--i) * 60ms), .1s; }
+#loader path { fill: transparent; stroke: #eaf5ff; stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; animation: plot 1.05s var(--inout) forwards; animation-delay: calc(var(--i) * 55ms); vector-effect: non-scaling-stroke; }
+#loader.full path { animation: plot 1.05s var(--inout) forwards, ink .35s forwards; animation-delay: calc(var(--i) * 55ms), 0s; }
 @keyframes plot { to { stroke-dashoffset: 0; } }
 @keyframes ink { to { fill: var(--orange); stroke: var(--orange); stroke-width: 0; } }
 #loader .pct { position: absolute; left: var(--gut); bottom: max(28px, env(safe-area-inset-bottom, 0px)); font: 250 clamp(3.4rem, 14vw, 9rem)/.8 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
@@ -104,6 +104,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 #top { position: fixed; inset: 0 0 auto; z-index: 60; padding: max(16px, env(safe-area-inset-top, 0px)) var(--gut) 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; transition: transform .6s var(--out); color: #fff; }
 #top.hide { transform: translateY(-120%); }
 #top > * { pointer-events: auto; }
+/* further down a phone page only the menu button returns, so the name never lies across the words */
+@media (max-width: 799px), (max-height: 500px) { #top > a { transition: opacity .3s; } #top.mid:not(.hide) > a { opacity: 0; pointer-events: none; } .menu-open #top.mid > a { opacity: 1; pointer-events: auto; } }
 .mark { display: block; color: var(--orange); padding: 10px 0; }
 .mark svg { width: clamp(118px, 13vw, 168px); overflow: visible; }
 .mark path { fill: currentColor; }
@@ -141,6 +143,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 #wa svg { width: 24px; height: 24px; } #wa span { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .6s var(--out), margin .6s var(--out); }
 @media (hover: hover) { #wa:hover span { max-width: 180px; margin-left: 10px; } }
 #wa.off { transform: translateY(90px); opacity: 0; pointer-events: none; }
+#dock { display: none; } @media (max-width: 799px) { #wa { display: none; }
+  #dock { position: fixed; z-index: 50; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: .78fr 1.12fr 1.2fr; gap: 4px; padding: 5px; border-radius: 99px; background: rgba(23, 24, 26, .96); color: #fff; box-shadow: 0 10px 34px rgba(0, 0, 0, .38); transition: transform .5s var(--out), opacity .3s; } #dock a { min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 99px; font-weight: 550; white-space: nowrap; font-size: .98rem; } #dock svg { width: 21px; height: 21px; flex: none; } #dock .hot { background: var(--orange); color: #17120e; } #dock a:active { background: rgba(255, 255, 255, .14); } #dock .hot:active { background: #ff8432; } #dock.off { transform: translateY(110px); opacity: 0; pointer-events: none; } } @media (max-width: 359px) { #dock svg { display: none; } }
 #cur { position: fixed; left: 0; top: 0; z-index: 300; pointer-events: none; display: none; }
 #cur i { position: absolute; width: 84px; height: 84px; margin: -42px; border-radius: 50%; background: var(--orange); color: #17120e; display: grid; place-items: center; font: 600 .9rem/1 var(--text); transform: scale(0); transition: transform .45s var(--out); }
 #cur.on i { transform: scale(1); }

@@ -13,9 +13,11 @@
      again once they are well behind, so the film never stops the finger and never fills the memory of a phone.
      A browser that cannot do that draws straight from the picture. */
   const off = typeof createImageBitmap === 'function' && typeof fetch === 'function', roomy = (navigator.deviceMemory || 4) > 3; F.ver = 0; let at = -1, dir = 1;
+  /* the smaller kind of picture, where the browser can open it. asked once, answered in a few milliseconds */
+  const kind = off ? fetch('data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAHgAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAJm1kYXQSAAoIGAA2iAhoNCAyEBxHh4Xd0000wsAAAJA1jjc=').then(r => r.blob()).then(createImageBitmap).then(b => { b.close(); return 'avif'; }).catch(() => 'webp') : Promise.resolve('webp');
   const picture = (o, url) => new Promise(r => { const im = new Image(); im.decoding = 'async'; im.onload = () => { o.im = im; F.ver++; r(); }; im.onerror = () => r(); im.src = url; });
-  F.load = n => { let o = F.sheets[n]; if (!o) { const url = `assets/film/${F.set}-${pad(n)}.webp`; o = F.sheets[n] = { url }; o.p = off ? fetch(url).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { o.blob = b; F.ver++; }).catch(() => picture(o, url)) : picture(o, url); } return o.p; };
-  const unpack = n => { const o = F.sheets[n]; if (!o?.blob || o.im) return; return o.busy ||= createImageBitmap(o.blob).then(b => { o.busy = null; if (F.sheets[n] !== o || at < 0) return b.close(); o.im = b; F.ver++; }, () => { o.blob = null; return picture(o, o.url); }); };
+  F.load = n => { let o = F.sheets[n]; if (!o) { const url = `assets/film/${F.set}-${pad(n)}.${F.ext}`; o = F.sheets[n] = { url }; const plain = url.replace(/avif$/, 'webp'), take = u => fetch(u).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { o.blob = b; F.ver++; }); o.p = off ? take(url).catch(() => plain === url ? Promise.reject() : take(plain)).catch(() => picture(o, plain)) : picture(o, plain); } return o.p; };
+  const unpack = n => { const o = F.sheets[n]; if (!o?.blob || o.im) return; return o.busy ||= createImageBitmap(o.blob).then(b => { o.busy = null; if (F.sheets[n] !== o || at < 0) return b.close(); o.im = b; F.ver++; }, () => { o.blob = null; return picture(o, o.url.replace(/avif$/, 'webp')); }); };
   const pack = n => { const o = F.sheets[n]; if (o?.blob && o.im) { o.im.close(); o.im = null; } };
   const hold = sh => { if (sh !== at) { dir = sh < at ? -1 : 1; at = sh; } const L = [sh, sh + dir, sh - dir]; if (roomy) L.push(sh + 2 * dir); L.forEach(unpack); if (F.sheets[sh]?.im) F.sheets.forEach((o, i) => { if (!L.includes(i)) pack(i); }); };
   /* nothing of the film is near the screen: keep only the packets */
@@ -33,7 +35,7 @@
   F.fit = c => { const z = SZ.get(c); if (!z) { if (z === undefined) { SZ.set(c, null); eye.observe(c); } return null; } const [w, h] = z; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; } return false; };
 
   F.preload = async onp => {
-    F.set = F.pick(); const c0 = reduced ? 13 : Math.max(0, at), order = [...Array(14).keys()].sort((a, b) => Math.abs(a - c0) - Math.abs(b - c0) || b - a), first = order.splice(0, reduced ? 1 : 3); let n = 0; at = c0;
+    F.ext = await kind; F.set = F.pick(); const c0 = reduced ? 13 : Math.max(0, at), order = [...Array(14).keys()].sort((a, b) => Math.abs(a - c0) - Math.abs(b - c0) || b - a), first = order.splice(0, reduced ? 1 : 3); let n = 0; at = c0;
     await Promise.all(first.map(i => F.load(i).then(() => unpack(i)).then(() => onp(++n / first.length)))); F.ready = true;
     (async () => { while (order.length) await Promise.all(order.splice(0, 2).map(F.load)); })();
   };

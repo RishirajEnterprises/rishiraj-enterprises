@@ -5,7 +5,9 @@
 window.RE = window.RE || {};
 
 RE.tools = [
-  { id: 'sample', name: 'Window and door sample studio', short: 'Pick a design and a stone, turn it in 3D, approve it by code', key: 'zamline jamb lining patti frame marble window door sample chamfer groove moulding mitre 45 degree approve code nano quartz caesarstone granite mota vitrified' },
+  { id: 'sample', name: 'Window and door sample studio', short: 'Pick a design and a stone, turn it in 3D, approve it by code', own: 1, key: 'zamline jamb lining patti frame marble window door sample chamfer groove moulding mitre 45 degree approve code nano quartz caesarstone granite motto mota vitrified' },
+  { id: 'room', name: 'Room viewer', short: 'See any stone on a floor, wall and counter', own: 1, key: 'visualiser visualizer see in room living kitchen bathroom facade elevation floor wall counter backsplash platform preview try' },
+  { id: 'stones', name: 'Material library', short: 'Search, compare and shortlist marbles, granites and tiles', own: 1, key: 'marble granite onyx sandstone kota slate tile motto mota composite vitrified quartz terrazzo nano swatch compare price shortlist' },
   { id: 'pcc', name: 'PCC calculator', short: 'Cement, sand and gitti for any area and thickness', key: 'plain cement concrete ratio 1:4:2 bags river sand aggregate gitti wastage thickness screed bed' },
   { id: 'grout', name: 'Grout and epoxy calculator', short: 'Kilos and packs by tile size, joint and brand', key: 'epoxy grout joint filler roff myk laticrete mapei ultratech starlike kerapoxy sp-100 tile spacer' },
   { id: 'adhesive', name: 'Tile adhesive calculator', short: 'Bags for floors and walls at your bed thickness', key: 'tile adhesive floor wall 6 mm 10 mm bed notch trowel bags roff myk sika mapei vitrofix' },
