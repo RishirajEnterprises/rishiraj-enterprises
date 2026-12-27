@@ -1,0 +1,1 @@
+{ "name": "rishiraj-website-updater", "version": "1.0.0", "private": true, "description": "Rebuilds rishiraj.co.in when the dashboard sends an update", "dependencies": { "playwright-core": "1.66.1" } }

@@ -1,0 +1,170 @@
+{
+ "services": {
+  "stone": [
+   "Marble, Granite & Natural Stone",
+   "Flooring, staircases, cladding, inlay and restoration",
+   "Stone is the trade the company was founded on. We select it, template it, cut it, lay it and polish it, and we are still willing to be judged by the joint you have to kneel down to see."
+  ],
+  "wood": [
+   "Woodwork, Carpentry & Joinery",
+   "Doors, panelling, screens and fixed furniture",
+   "Joinery is where people touch a building. Handles, edges, drawers and doors tell a visitor in seconds whether the rest was done with care."
+  ],
+  "turnkey": [
+   "Turnkey Construction",
+   "One contract from foundation to fit-out",
+   "Single-contract build execution: civil, MEP and finishing, delivered to the approved design and specification, with one point of accountability from foundation to fit-out."
+  ],
+  "fitout": [
+   "Interior Fit-Out & Allied Works",
+   "Floors, ceilings, partitions, finishes and interfaces",
+   "Fit-out is choreography. Twenty trades want the same corridor on the same morning, and the job is to make sure only one of them gets it."
+  ],
+  "architecture": [
+   "Architecture",
+   "Concept, structure and statutory drawings",
+   "Concept design, structural planning and statutory drawings for commercial, hospitality and residential buildings. Massing and climate response are studied together from the earliest sketch, not bolted on afterward."
+  ],
+  "interiors": [
+   "Interior Design",
+   "Plans, palettes and lighting for daily use",
+   "Tailored, liveable environments that balance ergonomics with durable, high-end material finishes. Palettes and lighting plans are developed specifically for hospitality, corporate or residential use."
+  ],
+  "management": [
+   "Project Management",
+   "Programme, procurement, cost and reporting",
+   "Dedicated site supervision, vendor vetting and schedule tracking so timelines are met without compromising quality, with fixed QA checkpoints built into every construction phase."
+  ],
+  "civil": [
+   "Civil & Preparatory Works",
+   "Levels, screeds, masonry and waterproofing interfaces",
+   "Every perfect floor sits on a boring one. We take the unglamorous work seriously because it decides how the glamorous work will look in ten years."
+  ],
+  "renovation": [
+   "Renovation & Retrofit",
+   "Structural upgrades and refits with doors open",
+   "Structural upgrades, including seismic retrofitting for older structures, and full interior refits for ageing properties, hotels and office spaces, with minimal downtime for live sites."
+  ],
+  "sustainability": [
+   "Sustainability Consulting",
+   "Cooler, drier, cheaper to run",
+   "Passive cooling, daylighting and rainwater harvesting strategies suited to a high-rainfall climate, plus material choices that lower long-term operating and maintenance costs."
+  ]
+ },
+ "projects": {
+  "lgbi": [
+   "LGBI Airport, Terminal 2",
+   "Guwahati, Assam",
+   225000,
+   "The Bamboo Orchids: architectural excellence, precision craftsmanship and a world-class gateway."
+  ],
+  "spa": [
+   "iOSiS Spa & Green Table Restaurant",
+   "Guwahati, Assam",
+   10000,
+   "Refined interiors for a luxurious wellness experience, and contemporary design that elevates the dining."
+  ],
+  "southcity": [
+   "South City Mall Food Court",
+   "Kolkata, West Bengal",
+   65000,
+   "A signature of quality, precision and timeless finishing."
+  ],
+  "sanganeria": [
+   "Sanganeria Nivas",
+   "Guwahati, Assam",
+   35000,
+   "Where timeless elegance meets exceptional craftsmanship."
+  ],
+  "taj": [
+   "Taj Lands End, Luxury Suites",
+   "Mumbai, Maharashtra",
+   22000,
+   "Luxury suites above the Arabian Sea, finished in timber, marble and padded fabric."
+  ],
+  "prakriti": [
+   "Prakriti Bungalow",
+   "Kharguli Hills, Guwahati",
+   100000,
+   "A private bungalow above the Brahmaputra, where the floors, the bathrooms and the pool are drawn in stone."
+  ],
+  "radisson": [
+   "Radisson Blu Convention Centre",
+   "Guwahati, Assam",
+   25000,
+   "A clear-span hall lit by long lantern chandeliers, with walls of timber, stone and padded fabric."
+  ],
+  "hyatt": [
+   "Hyatt Regency, Guest Rooms",
+   "Mumbai, Maharashtra",
+   30000,
+   "Guest rooms with timber floors, fabric-panelled walls and bathrooms that borrow daylight through glass."
+  ],
+  "nagaon": [
+   "Nagaon Nursing & Maternity Home",
+   "Nagaon, Assam",
+   4500,
+   "Luxury rooms, a reception and a waiting area, with healthcare accommodation under way."
+  ],
+  "shakti": [
+   "Residential Duplex, Shakti Steel",
+   "Jorhat, Assam",
+   5200,
+   "Marble and tile for a luxury home in Jorhat."
+  ],
+  "arohan": [
+   "Aarohan Clubhouse",
+   "Guwahati, Assam",
+   20000,
+   "The luxury clubhouse at Aarohan by Shubham Infinity."
+  ],
+  "apex": [
+   "Apex Corporate HQ",
+   "Guwahati, Assam",
+   62000,
+   "A five-storey workspace designed around daylight, acoustics and cross-team collaboration."
+  ],
+  "onyx": [
+   "The Onyx Villa",
+   "Shillong Road, Guwahati",
+   11800,
+   "Minimalist luxury built from raw concrete, local stone and smart-glass facades."
+  ],
+  "riverside": [
+   "Riverside Hotel Lobby",
+   "Guwahati, Assam",
+   8600,
+   "A warm, brass-and-stone arrival lobby designed for a leading hospitality chain."
+  ],
+  "greenleaf": [
+   "Green Leaf Campus",
+   "Guwahati, Assam",
+   96000,
+   "A near net-zero office campus with vertical gardens, cross-ventilation and rooftop solar."
+  ],
+  "zenith": [
+   "Zenith Spa & Resort",
+   "Kaziranga, Assam",
+   44000,
+   "A tranquil retreat built with flowing forms, natural stone and locally sourced timber."
+  ]
+ },
+ "slugs": {
+  "lgbi": "lgbi-airport-terminal-2",
+  "spa": "spa-and-restaurant-ganeshguri",
+  "southcity": "south-city-mall-food-court",
+  "sanganeria": "sanganeria-niwas",
+  "taj": "taj-lands-end-luxury-suites",
+  "prakriti": "prakriti-bungalow",
+  "radisson": "radisson-blu-convention-centre",
+  "hyatt": "hyatt-regency-guest-rooms",
+  "nagaon": "nagaon-nursing-and-maternity-home",
+  "shakti": "residential-duplex-shakti-steel",
+  "arohan": "arohan-clubhouse",
+  "apex": "apex-corporate-hq",
+  "onyx": "the-onyx-villa",
+  "riverside": "riverside-hotel-lobby",
+  "greenleaf": "green-leaf-campus",
+  "zenith": "zenith-spa-and-resort"
+ }
+}

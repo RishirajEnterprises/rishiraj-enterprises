@@ -1,0 +1,41 @@
+# Runs when the dashboard sends an update to the branch "dashboard".
+# It rebuilds the website, opens every project and service to check it, and only then puts it on the live branch.
+name: Website update
+on:
+  push:
+    branches: [dashboard]
+    paths: ['content/**']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: website
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: updater }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+        working-directory: updater
+      - run: node updater/build/run.js site updater/content /tmp/ready
+      - name: Put it on the live branch
+        run: |
+          cd site
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name admin -exec rm -rf {} +
+          cp -a /tmp/ready/. .
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "Rishiraj dashboard"
+          git config user.email "dashboard@rishiraj.co.in"
+          git commit -q -m "$(git -C ../updater log -1 --format=%s)"
+          git push origin main
+      - name: Ask GitHub to show the new website
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
