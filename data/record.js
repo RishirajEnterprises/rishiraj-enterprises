@@ -49,3 +49,6 @@ RE.record = [
 RE.homes = { Dergaon: 1, Dimapur: 1, Guwahati: 23, Jorhat: 2, Kohima: 1, Kolkata: 3, Mumbai: 2, Sonari: 1, Tura: 1 };
 RE.homesNow = 15;
 RE.tally = () => { const L = RE.record.flatMap(g => g.rows), h = Object.values(RE.homes).reduce((a, b) => a + b, 0); return { all: L.length + h, now: L.filter(r => r.now).length + RE.homesNow, homes: h, cities: new Set([...L.map(r => r.at), ...Object.keys(RE.homes)]).size, states: 10 }; };
+
+/* only link to projects that are on the website */
+RE.record.forEach(g => g.rows.forEach(r => { if (r.id && !RE.projects.some(p => 'project-' + p.id === r.id)) delete r.id; }));
