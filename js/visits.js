@@ -29,7 +29,7 @@
     D.addEventListener('click', e => { const a = e.target.closest?.('a[href]'), h = a?.getAttribute('href') || ''; if (/^tel:/.test(h)) did('call'); else if (/^mailto:/.test(h)) did('mail'); else if (/wa\.me\/\?/.test(h)) shared('wa'); else if (/wa\.me|whatsapp:/.test(h)) did('wa'); else if (/google\.[^/]+\/maps|maps\.app/.test(h)) did('map'); else if (a?.hasAttribute('download')) shared('save'); if (e.target.closest?.('[data-p="copy"]')) shared('copy'); }, true);
     D.addEventListener('play', e => { if (/story/.test(e.target.currentSrc || e.target.src)) once('film'); }, true);
     D.addEventListener('pointerdown', e => { if (e.target.closest?.('#massing canvas')) once('turn'); }, true);
-    D.addEventListener('input', e => { const t = e.target; if (t.id === 'find') once('find'); else if (t.closest?.('.tool-page')) once('calc'); else if (t.closest?.('#form')) reach(2); }, true);
+    D.addEventListener('input', e => { const t = e.target; if (t.id === 'find') once('find'); else if (t.closest?.('.tool-page')) once(/^tool-sample/.test(where()) ? 'studio' : 'calc'); else if (t.closest?.('#form')) reach(2); }, true);
     const c = D.querySelector('#contact'); if (c && W.IntersectionObserver) new IntersectionObserver((x, o) => { if (x.some(i => i.isIntersecting) && !D.hidden) { reach(1); o.disconnect(); } }, { rootMargin: '-30% 0px' }).observe(c);
     if (navigator.share) { const go = navigator.share; try { navigator.share = function (d) { return go.call(navigator, d).then(r => { shared('share'); return r; }); }; } catch { } }
     if (RE.copy) { const go = RE.copy; RE.copy = (t, m) => { /@/.test(t) ? did('copy') : shared('copy'); return go(t, m); }; }

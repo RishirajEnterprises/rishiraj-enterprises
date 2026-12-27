@@ -48,7 +48,7 @@
 /* the project record */
 .reg { border-top: 1px solid var(--line); margin-top: clamp(20px, 2.4vw, 36px); }
 .reg li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.reg h3 { font-size: 1.14rem; font-weight: 520; line-height: 1.35; letter-spacing: 0; } .reg h3 button, .reg h3 a { text-align: left; font: inherit; text-decoration: underline; text-decoration-thickness: 1.4px; text-underline-offset: 5px; text-decoration-color: var(--orange); }
+.reg h3 { font-size: 1.14rem; font-weight: 520; line-height: 1.35; letter-spacing: 0; } .reg h3 button, .reg h3 a { text-align: left; font: inherit; padding-block: 9px; text-decoration: underline; text-decoration-thickness: 1.4px; text-underline-offset: 5px; text-decoration-color: var(--orange); }
 .reg em { display: inline-block; font: 520 .84rem/1 var(--text); padding: 6px 11px; border-radius: 99px; background: var(--orange); color: #17120e; white-space: nowrap; } .reg h3 i { word-spacing: 6px; }
 .reg .pl { text-align: right; } .reg .cl, .reg .sc { grid-column: 1 / -1; } .reg .cl { color: var(--mut); } .reg .cl:empty { display: none; }
 @media (min-width: 900px) { .reg li { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1.2fr) 120px; align-items: start; gap: 28px; padding: 20px 0; } .reg .cl, .reg .sc { grid-column: auto; grid-row: 1; } .reg .cl { grid-column: 2; } .reg .cl:empty { display: block; } .reg .sc { grid-column: 3; } .reg .pl { grid-column: 4; grid-row: 1; } }
