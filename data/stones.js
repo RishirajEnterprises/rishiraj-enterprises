@@ -119,3 +119,6 @@ RE.sampleStones = [
   {"id":"QM","name":"Marquina look","fam":"quartz","line":"Black quartz with white veins.","avg":"#171719","from":"India","tone":"black","look":"vein","use":"KBW","price":4},
   {"id":"QB","name":"Midnight Sparkle","fam":"quartz","line":"Black with fine mirror flecks.","avg":"#1a1b1d","from":"India","tone":"black","look":"speck","use":"KBW","price":3}
 ];
+
+/* Materials from the dashboard */
+{ const e = {}; RE.sampleStones.forEach(s => { const x = e[s.id]; if (x) for (const k in x) if (k !== 'top') s[k] = x[k]; }); RE.sampleStones.sort((a, b) => !!e[b.id]?.top - !!e[a.id]?.top); }
