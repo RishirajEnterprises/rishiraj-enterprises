@@ -46,7 +46,9 @@
     const lis = $$('li', rail); let cur = -1, prog = 0, intro = reduced ? INTRO : 0, seen = true, dirty = true, ver = -1;
     const range = () => sec.offsetHeight - innerHeight, read = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
     rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = S[+b.dataset.i], n = S[+b.dataset.i + 1]?.t ?? 1; RE.scrollTo(sec.offsetTop + range() * (s.t ? Math.min(.995, lerp(s.t, n, .55)) : 0), { d: 1.8 }); });
-    if (reduced) { sec.style.height = '100svh'; }
+    /* the scroll hint can also be tapped: it glides to the first stage, or past the film where nothing moves */
+    $('.film-go', sec).addEventListener('click', () => RE.scrollTo(sec.offsetTop + (reduced ? sec.offsetHeight : range() * lerp(S[1].t, S[2].t, .55)), { d: 2.4 }));
+    if (reduced) { sec.style.height = '100svh'; $('.film-go span span', sec).textContent = ' to see our work'; }
     const update = p => {
       prog = reduced ? 0 : p; F.target = reduced ? N - 1 : INTRO + prog * (N - 1 - INTRO);
       let k = 0; S.forEach((s, i) => { if (prog >= s.t) k = i; const n = S[i + 1]?.t ?? 1; lis[i].style.setProperty('--p', clamp((prog - s.t) / (n - s.t))); });
