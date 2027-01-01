@@ -38,4 +38,6 @@
   /* the contact form also goes to the dashboard. the email copy is sent as before */
   if (W.RE) W.RE.toDashboard = data => TO ? fetch(TO + 'enquiry', { method: 'POST', body: JSON.stringify(data) }).then(r => r.json()).then(d => { if (d.success !== 'true') throw 0; }) : Promise.reject();
   if (D.prerendering) D.addEventListener('prerenderingchange', start, { once: true }); else start();
+  /* the festival looks live in a file of their own. it is called from here because this file is on every page */
+  const f = D.createElement('script'); f.src = 'js/festival.js'; D.body.append(f);
 })();
