@@ -40,4 +40,6 @@
   if (D.prerendering) D.addEventListener('prerenderingchange', start, { once: true }); else start();
   /* the festival looks live in a file of their own. it is called from here because this file is on every page */
   const f = D.createElement('script'); f.src = 'js/festival.js'; D.body.append(f);
+  /* and so do the banner and the notifications */
+  const n = D.createElement('script'); n.src = 'js/notice.js'; n.dataset.page = me; D.body.append(n);
 })();
